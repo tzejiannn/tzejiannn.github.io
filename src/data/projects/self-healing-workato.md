@@ -2,9 +2,9 @@
 
 At Workato, more than 900 people use an internal analytics tool that lets them ask questions of company data in plain language. An LLM turns each question into SQL, guided by a semantic layer that describes the tables, how they join, and which queries have been verified.
 
-That layer goes stale. When an upstream table gains, loses or renames a column, a query can break, or worse, keep running and return the wrong answer. Working out the impact of one changed table by hand used to take days.
+Our semantic layer is built on top of tables maintained by other teams, and changes happen everyday. Drifts come in the form of column renames, table deletions or new columns entirely. Queries that previously worked can break, or worse, keep running and return the wrong answer. Working out the impact of one changed table by hand used to take days.
 
-I am the sole developer of the system that catches those changes and helps fix them.
+I developed the system that catches those changes and helps fix them autonomously,
 
 ---
 

@@ -4,14 +4,14 @@
 
 const PROJECTS = [
   {
-    slug: 'self-healing-data-platform',
-    name: 'Self-Healing Data Platform',
-    tagline: 'Agents that notice when upstream data changes, work out what breaks, and propose a fix for a human to approve.',
+    slug: 'self-healing-workato',
+    name: 'Agentic Self-Healing Database',
+    tagline: 'Agents that detects when upstream data drifts, trace downstream for breaks, and proposes fixes for me to review.',
     year: '2026',
     desc: `At Workato, 900+ people ask questions of company data in plain language. When a table
-            underneath changes, answers can go wrong without anyone noticing. I am the sole developer
-            of the system that prevents that: deterministic checks find the change, LLM agents handle
-            only the judgment calls, and a person approves every fix before it runs.`,
+            underneath changes, answers can go wrong without anyone noticing. I developed
+            the system that prevents that: deterministic checks find the upstream change, LLM agents that handle
+            judgment calls, and a human at the end to approve every fix before its deployed to production.`,
     metrics: ['900+ users protected', 'Impact analysis: days to minutes', '20 seeded test scenarios', 'Rollback on every change'],
     stack: ['MCP', 'LLM Agents', 'SQL', 'Snowflake', 'Slack', 'GitHub'],
     gh: null,

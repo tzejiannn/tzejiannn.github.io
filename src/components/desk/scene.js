@@ -261,35 +261,120 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick 
       -Math.PI / 2,
     )
   }
-  // mug
-  add(
-    lathe([
-      [0, 0],
-      [0.42, 0],
-      [0.46, 0.05],
-      [0.47, 1.0],
-      [0.45, 1.03],
-      [0.42, 1.0],
-      [0.41, 0.1],
-      [0, 0.08],
-    ]),
-    M('#f2c230', { r: 0.4 }),
-    -2.75,
-    0.06,
-    -0.75,
-  )
-  add(new T.CircleGeometry(0.41, 40), M('#3b2416', { r: 0.15 }), -2.75, 0.88, -0.75, S, -Math.PI / 2)
-  add(
-    new T.TorusGeometry(0.27, 0.06, 14, 32, Math.PI * 1.1),
-    M('#f2c230', { r: 0.4 }),
-    -3.2,
-    0.58,
-    -0.75,
-    S,
-    0,
-    0,
-    Math.PI * 0.46,
-  )
+  // iced kopi-o peng takeaway cup (clear plastic cup, sealed film lid, yellow straw)
+  {
+    const C = new T.Group()
+    C.position.set(-2.75, 0.055, -0.48)
+    S.add(C)
+    const noShad = (m) => {
+      m.castShadow = false
+      m.receiveShadow = false
+      return m
+    }
+
+    // Dark iced coffee body grounded flush inside the tapered cup
+    add(cyl(0.415, 0.285, 1.07, 48), M('#22120a', { r: 0.18 }), 0, 0.535, 0, C)
+
+    // Top coffee surface with the subtle pale-brown kopi foam ring around the edge
+    const kopiTopT = tex(256, 256, (g, w, h) => {
+      const q = g.createRadialGradient(w / 2, h / 2, w * 0.28, w / 2, h / 2, w * 0.5)
+      q.addColorStop(0, '#24130b')
+      q.addColorStop(0.76, '#362115')
+      q.addColorStop(0.91, '#9c8365')
+      q.addColorStop(1, '#c8b69b')
+      g.fillStyle = q
+      g.fillRect(0, 0, w, h)
+    })
+    noShad(add(new T.CircleGeometry(0.415, 48), TM(kopiTopT, 0.22), 0, 1.072, 0, C, -Math.PI / 2))
+
+    // Translucent ice cubes peeking out at the top of the coffee
+    const iceMat = new T.MeshStandardMaterial({
+      color: '#e5f1f6',
+      roughness: 0.1,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+    })
+    for (const [ix, iy, iz, rx, ry, rz] of [
+      [-0.14, 1.02, -0.1, 0.22, 0.5, -0.15],
+      [0.13, 1.01, -0.11, -0.18, 1.1, 0.24],
+      [-0.1, 1.0, 0.14, 0.15, -0.6, 0.2],
+      [0.14, 1.02, 0.1, -0.2, 0.3, -0.18],
+    ]) {
+      noShad(add(box(0.19, 0.15, 0.19, 0.03), iceMat, ix, iy, iz, C, rx, ry, rz))
+    }
+
+    // Clear tapered plastic cup shell
+    const plasticCupMat = new T.MeshStandardMaterial({
+      color: '#eef4f7',
+      roughness: 0.08,
+      metalness: 0,
+      transparent: true,
+      opacity: 0.11,
+      depthWrite: false,
+    })
+    noShad(
+      add(
+        lathe(
+          [
+            [0, 0],
+            [0.292, 0],
+            [0.3, 0.03],
+            [0.435, 1.12],
+            [0.455, 1.16],
+            [0.455, 1.22],
+            [0.495, 1.235],
+            [0.495, 1.25],
+            [0.45, 1.25],
+          ],
+          56,
+        ),
+        plasticCupMat,
+        0,
+        0,
+        0,
+        C,
+      ),
+    )
+
+    // Crisp frosted top rim flange (classic heat-sealed takeaway cup lip)
+    const rimMat = new T.MeshStandardMaterial({
+      color: '#e8eff2',
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0.36,
+      depthWrite: false,
+    })
+    noShad(add(new T.TorusGeometry(0.472, 0.022, 12, 48), rimMat, 0, 1.242, 0, C, Math.PI / 2))
+
+    // Heat-sealed clear plastic film lid stretched taut across the rim
+    const filmT = tex(256, 256, (g, w, h) => {
+      g.clearRect(0, 0, w, h)
+      const q = g.createLinearGradient(0, 0, w, h)
+      q.addColorStop(0, 'rgba(255,255,255,0.32)')
+      q.addColorStop(0.45, 'rgba(235,244,248,0.08)')
+      q.addColorStop(0.7, 'rgba(255,255,255,0.22)')
+      q.addColorStop(1, 'rgba(230,240,245,0.06)')
+      g.fillStyle = q
+      g.fillRect(0, 0, w, h)
+    })
+    const filmMat = new T.MeshStandardMaterial({
+      map: filmT,
+      roughness: 0.08,
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+    })
+    noShad(add(new T.CircleGeometry(0.485, 48), filmMat, 0, 1.252, 0, C, -Math.PI / 2))
+
+    // Bright yellow plastic straw poking through the sealed top at an angle
+    const S_G = new T.Group()
+    S_G.position.set(-0.07, 1.0, 0.04)
+    S_G.rotation.set(0.14, 0.25, 0.36)
+    C.add(S_G)
+    noShad(add(cyl(0.036, 0.036, 1.52, 20), M('#f3cd38', { r: 0.32 }), 0, 0, 0, S_G))
+    noShad(add(new T.CircleGeometry(0.027, 16), M('#665010', { r: 0.8 }), 0, 0.762, 0, S_G, -Math.PI / 2))
+  }
   // bottle
   add(
     lathe([
@@ -318,14 +403,12 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick 
     map.anisotropy = 8
     add(g, new T.MeshStandardMaterial({ map, transparent: true, roughness: 0.4 }), 5.75, 0.98, -0.6).castShadow = false
   }
-  // books
+  // books (2 kept on the far left; the other 2 replaced by the lantern lamp)
   {
     let x = -5.15
     for (const [w, h, g, t] of [
       [0.3, 1.95, '#c62f4b', 0],
       [0.24, 1.7, '#f4f1e8', 0],
-      [0.34, 2.05, '#1d3a6e', 0],
-      [0.26, 1.75, '#3f9d6b', -0.16],
     ]) {
       const G = new T.Group()
       G.position.set(x + w / 2 + (t ? 0.2 : 0), 0, -2.15)
@@ -338,30 +421,122 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick 
       x += w + 0.03
     }
   }
-  // candle
-  add(
-    lathe([
-      [0, 0],
-      [0.34, 0],
-      [0.36, 0.04],
-      [0.36, 0.62],
-      [0.33, 0.62],
-      [0.32, 0.4],
-      [0, 0.4],
-    ]),
-    M('#f3e3ea', { r: 0.3 }),
-    -3.35,
-    0,
-    -1.75,
-  )
-  add(cyl(0.01, 0.01, 0.16, 8), M(0.05), -3.35, 0.47, -1.75)
-  add(
-    new T.SphereGeometry(0.05, 16, 16).scale(1, 2.2, 1),
-    new T.MeshBasicMaterial({ color: new T.Color(5, 3.6, 1.3) }),
-    -3.35,
-    0.63,
-    -1.75,
-  ).name = 'flame'
+  // portable lantern desk lamp (white dome, glass body, full-height wire cradle, blue indicator, arched handle)
+  let lanternCoreMat, lanternFilMat, lanternRimGlow, lanternLedMat
+  {
+    const L = new T.Group()
+    L.position.set(-4.05, 0, -1.95)
+    L.rotation.y = 0.22
+    L.scale.setScalar(0.78)
+    S.add(L)
+    const noShad = (m) => {
+      m.castShadow = false
+      m.receiveShadow = false
+      return m
+    }
+
+    // Wire cradle: lower guard ring + 2 crossed wire hoops rising up to the top of the glass frame (under the cap)
+    const wireMat = new T.MeshStandardMaterial({ color: '#d8dde2', roughness: 0.28, metalness: 0.5 })
+    noShad(add(new T.TorusGeometry(0.4, 0.015, 10, 44), wireMat, 0, 0.34, 0, L, Math.PI / 2))
+    for (const ang of [Math.PI * 0.25, Math.PI * 0.75]) {
+      const c = new T.CatmullRomCurve3([
+        new T.Vector3(-0.37, 0.95, 0),
+        new T.Vector3(-0.4, 0.36, 0),
+        new T.Vector3(-0.37, 0.08, 0),
+        new T.Vector3(-0.24, 0.018, 0),
+        new T.Vector3(0.24, 0.018, 0),
+        new T.Vector3(0.37, 0.08, 0),
+        new T.Vector3(0.4, 0.36, 0),
+        new T.Vector3(0.37, 0.95, 0),
+      ])
+      noShad(add(new T.TubeGeometry(c, 44, 0.015, 8, false), wireMat, 0, 0, 0, L, 0, ang, 0))
+    }
+
+    // Frosted LED diffuser core + central LED column (off in day, glowing warm in evening)
+    lanternCoreMat = new T.MeshStandardMaterial({
+      color: '#eceae3',
+      emissive: '#ffdf9a',
+      emissiveIntensity: 0,
+      roughness: 0.4,
+    })
+    add(cyl(0.28, 0.25, 0.8, 36), lanternCoreMat, 0, 0.52, 0, L).receiveShadow = false
+    lanternFilMat = new T.MeshStandardMaterial({
+      color: '#d8d6ce',
+      emissive: '#fff4d2',
+      emissiveIntensity: 0,
+      roughness: 0.45,
+    })
+    noShad(add(cyl(0.045, 0.045, 0.72, 16), lanternFilMat, 0, 0.52, 0, L))
+
+    // Clear glass lantern cylinder surrounding the core
+    const glassMat = new T.MeshStandardMaterial({
+      color: '#fffef8',
+      roughness: 0.1,
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false,
+    })
+    noShad(add(cyl(0.34, 0.31, 0.88, 40), glassMat, 0, 0.52, 0, L))
+    noShad(add(cyl(0.31, 0.29, 0.05, 32), M('#e9e7e1', { r: 0.4 }), 0, 0.085, 0, L))
+
+    // Matte white domed mushroom cap overhanging the glass body
+    const capMat = M('#f3f1eb', { r: 0.45 })
+    add(
+      lathe(
+        [
+          [0.33, 0.94],
+          [0.46, 0.94],
+          [0.48, 0.97],
+          [0.47, 1.07],
+          [0.42, 1.21],
+          [0.32, 1.32],
+          [0.18, 1.38],
+          [0, 1.4],
+        ],
+        48,
+      ),
+      capMat,
+      0,
+      0,
+      0,
+      L,
+    )
+
+    // Warm golden light spill right under the cap rim (evening only)
+    lanternRimGlow = noShad(
+      add(
+        new T.TorusGeometry(0.42, 0.018, 10, 40),
+        new T.MeshStandardMaterial({ color: '#ffe5a8', emissive: '#ffcf70', emissiveIntensity: 1.4 }),
+        0,
+        0.945,
+        0,
+        L,
+        Math.PI / 2,
+      ),
+    )
+    lanternRimGlow.visible = false
+
+    // Small blue indicator pill on the front-right of the white cap (subtle when off, glowing in evening)
+    lanternLedMat = new T.MeshStandardMaterial({
+      color: '#4d78b8',
+      emissive: '#2563eb',
+      emissiveIntensity: 0,
+      roughness: 0.35,
+    })
+    noShad(add(box(0.085, 0.028, 0.02, 0.01), lanternLedMat, 0.14, 1.08, 0.442, L, -0.25, 0.3, 0))
+
+    // Tall curved white arched carrying handle on top
+    const handleCurve = new T.CatmullRomCurve3([
+      new T.Vector3(-0.24, 1.32, 0),
+      new T.Vector3(-0.29, 1.76, 0),
+      new T.Vector3(-0.15, 2.08, 0),
+      new T.Vector3(0, 2.15, 0),
+      new T.Vector3(0.15, 2.08, 0),
+      new T.Vector3(0.29, 1.76, 0),
+      new T.Vector3(0.24, 1.32, 0),
+    ])
+    noShad(add(new T.TubeGeometry(handleCurve, 40, 0.026, 12, false), capMat, 0, 0, 0, L))
+  }
   // baseball on two books lying flat
   add(box(1.7, 0.26, 1.15, 0.03), M('#7a4fb5'), 3.15, 0.13, -2.05, S, 0, 0.12)
   add(box(1.5, 0.2, 1.05, 0.03), M('#f5d9e2'), 3.2, 0.36, -2.05, S, 0, -0.08)
@@ -933,20 +1108,13 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick 
     g.fill()
     pho.needsUpdate = true
   }
-  // ---- steam and dust
+  // ---- dust
   const puffT = tex(128, 128, (g) => {
     const q = g.createRadialGradient(64, 64, 0, 64, 64, 64)
     q.addColorStop(0, 'rgba(255,255,255,.55)')
     q.addColorStop(1, 'rgba(255,255,255,0)')
     g.fillStyle = q
     g.fillRect(0, 0, 128, 128)
-  })
-  const puffs = Array.from({ length: 16 }, (_, i) => {
-    const p = new T.Sprite(new T.SpriteMaterial({ map: puffT, transparent: true, depthWrite: false }))
-    p.userData.o = i / 16
-    p.layers.set(1)
-    S.add(p)
-    return p
   })
   const ND = 130,
     dp = new Float32Array(ND * 3),
@@ -988,13 +1156,15 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick 
   const sun = lamp(2048, 2),
     sky = lamp(2048, 2.5),
     hemi = new T.HemisphereLight('#dfeeff', '#c9a77c', 1)
+  sky.position.set(-8, 14, 6)
+  sky.castShadow = false
   S.add(hemi)
-  const flameL = new T.PointLight('#ffc46b', 4, 9, 1.8)
-  flameL.position.set(-3.35, 1, -1.5)
-  S.add(flameL)
   const lapL = new T.PointLight('#a9c8ff', 0, 8, 1.6)
   lapL.position.set(0, 1.0, 2.7)
   S.add(lapL)
+  const lanternL = new T.PointLight('#ffe0a3', 0, 10, 1.7)
+  lanternL.position.set(-4.05, 0.62, -1.95)
+  S.add(lanternL)
   const desk = new T.SpotLight('#ffe2b0', 0, 14, 1.15, 0.8, 1.2)
   desk.position.set(1, 4.45, -1.2)
   desk.target.position.set(0.6, 0, 0.6)
@@ -1015,6 +1185,11 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick 
     hemi.groundColor.set(n ? '#33254a' : '#d8c3a4')
     desk.intensity = n ? 75 : 0
     lapL.intensity = n ? 7 : 0
+    lanternL.intensity = n ? 16 : 0
+    lanternCoreMat.emissiveIntensity = n ? 3.0 : 0
+    lanternFilMat.emissiveIntensity = n ? 2.6 : 0
+    lanternRimGlow.visible = n
+    lanternLedMat.emissiveIntensity = n ? 2.2 : 0
     strip.material.emissiveIntensity = n ? 3 : 0.25
     S.background = new T.Color(n ? '#1a2140' : '#c9d6d2')
     dust.visible = !n
@@ -1180,7 +1355,6 @@ void main(){vec2 u=v;
     cam.fov = 40
     cam.updateProjectionMatrix()
   }
-  const flame = S.getObjectByName('flame')
   let last = -1
   const gust = (t) => 0.5 + 0.5 * Math.sin(t * 0.55) + 0.45 * Math.sin(t * 1.27 + 1) * Math.sin(t * 0.31)
   function tick(t) {
@@ -1202,21 +1376,11 @@ void main(){vec2 u=v;
       p.needsUpdate = true
       m.geometry.computeVertexNormals()
     }
-    const f = 0.85 + 0.1 * Math.sin(t * 11) + 0.08 * Math.sin(t * 17.3) + 0.06 * Math.sin(t * 29)
-    flame.scale.set(1 / f, f * 1.05, 1 / f)
-    flame.rotation.z = -0.16 * w + 0.06 * Math.sin(t * 8)
-    flameL.intensity = (night ? 16 : 2.5) * f
     const c = t % 16
     let bz = 0
     for (const q of [1, 7]) if (c > q && c < q + 0.55) bz = 1
     phone.rotation.y = -0.22 + bz * 0.018 * Math.sin(t * 95)
     phone.position.x = 4.3 + bz * 0.012 * Math.sin(t * 120)
-    for (const p of puffs) {
-      const q = (t * 0.17 + p.userData.o) % 1
-      p.position.set(-2.75 + 0.16 * Math.sin(q * 7 + p.userData.o * 20) * q - w * q * 0.5, 1 + q * 1.9, -0.75)
-      p.scale.setScalar(0.22 + q * 0.75)
-      p.material.opacity = 0.5 * Math.sin(Math.PI * q) ** 1.2 * (1 - mix)
-    }
     ds.forEach(([x, y, z, o], i) => {
       dp[i * 3] = x + Math.sin(t * 0.2 + o) * 0.7 - w * 0.3
       dp[i * 3 + 1] = y + Math.sin(t * 0.27 + o * 2) * 0.45
