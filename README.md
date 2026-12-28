@@ -1,6 +1,6 @@
 # tzejiannn.github.io
 
-Personal portfolio of Joel Ang — data science, ML and quant finance projects, resume and blog.
+Personal portfolio of Joel Ang — data reliability, ML and quant finance projects, resume and blog.
 
 Built with React + Vite and custom CSS. Project pages and blog posts are written in Markdown (`src/data/`).
 

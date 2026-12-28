@@ -1,124 +1,108 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import PROJECTS from '../../data/projects'
+// The Home page is a desk. Hover to see what something is, click to pick it up.
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { THINGS } from '../../data/desk'
 
-// Home page shows the first 3 projects — order PROJECTS by importance.
-const featuredProjects = PROJECTS.slice(0, 3)
+const PHOTOS = Object.fromEntries(THINGS.map(t => [t.id, t.photo]))
+const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export default function Home({ onNavigate }) {
-  const navigate = useNavigate()
-
-  /* ── Avatar Animation State ── */
-  const avatarFrames = [
-    { src: '/avatar/type1.png', duration: 150 },
-    { src: '/avatar/type2.png', duration: 150 },
-    { src: '/avatar/type1.png', duration: 150 },
-    { src: '/avatar/type2.png', duration: 150 },
-    { src: '/avatar/type1.png', duration: 150 },
-    { src: '/avatar/type2.png', duration: 150 },
-    { src: '/avatar/type1.png', duration: 150 },
-    { src: '/avatar/type2.png', duration: 150 },
-    { src: '/avatar/type1.png', duration: 150 },
-    { src: '/avatar/type2.png', duration: 150 },
-    { src: '/avatar/type1.png', duration: 150 },
-    { src: '/avatar/type2.png', duration: 150 },
-    { src: '/avatar/type1.png', duration: 150 },
-    { src: '/avatar/type2.png', duration: 150 },
-    { src: '/avatar/type1.png', duration: 150 },
-    { src: '/avatar/type2.png', duration: 150 },
-    { src: '/avatar/type1.png', duration: 150 },
-    { src: '/avatar/type2.png', duration: 150 },
-    { src: '/avatar/type3.png', duration: 1800 },
-  ]
-  const [frameIndex, setFrameIndex] = useState(0)
+export default function Home() {
+  const host = useRef(null)
+  const labels = useRef(null)
+  const back = useRef(null)
+  const scene = useRef(null)
+  const [open, setOpen] = useState(null)
+  const [hover, setHover] = useState(null)
+  const [night, setNight] = useState(false)
+  const [moving, setMoving] = useState(() => !prefersStill())
+  const [status, setStatus] = useState('loading')
+  const thing = THINGS.find(t => t.id === open)
 
   useEffect(() => {
-    const { duration } = avatarFrames[frameIndex]
-    const t = setTimeout(() => {
-      setFrameIndex(prev => (prev + 1) % avatarFrames.length)
-    }, duration)
-    return () => clearTimeout(t)
-  }, [frameIndex])
+    let gone = false
+    import('../desk/scene')
+      .then(async ({ mountDesk }) => {
+        if (gone) return
+        const desk = await mountDesk({
+          host: host.current,
+          labels: labels.current,
+          photos: PHOTOS,
+          onHover: setHover,
+          onPick: setOpen,
+        })
+        if (gone) return desk.dispose()
+        scene.current = desk
+        setStatus('ready')
+      })
+      .catch(() => !gone && setStatus('failed')) // no WebGL, or the file didn't load
+    return () => {
+      gone = true
+      scene.current?.dispose()
+      scene.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (status !== 'ready') return
+    scene.current.go(open)
+    if (open) back.current.focus({ preventScroll: true })
+  }, [open, status])
+  useEffect(() => { scene.current?.setNight(night) }, [night, status])
+  useEffect(() => { scene.current?.setRunning(moving) }, [moving, status])
+
+  // The header sits outside this page, so its colours follow classes on the root element.
+  useEffect(() => {
+    const root = document.documentElement.classList
+    root.add('at-desk')
+    root.toggle('night', night && status !== 'failed')
+    root.toggle('picked', Boolean(open))
+    return () => root.remove('at-desk', 'night', 'picked')
+  }, [night, open, status])
+
+  useEffect(() => {
+    const close = e => e.key === 'Escape' && setOpen(null)
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [])
 
   return (
-    <section className="panel active" id="panel-home">
-
-      {/* ── Hero ── */}
-      <div className="home-hero">
-
-        {/* Left — name, bio, CTAs */}
-        <div className="hero-left p-anim">
-          <p className="hero-eyebrow">
-            NUS · Data Science &amp; Analytics · Singapore
-          </p>
-
-          <h1 className="hero-name">
-            Hi, I'm Joel.
-          </h1>
-
-          <p className="hero-desc">
-            Final-year Data Science undergrad at NUS, minor in Quantitative Finance, graduating Dec 2026. <br />
-            My interests lie in building ML pipelines that replace manual workflows, predictive modelling, anomaly detection, and applied AI for real-world operations.
-          </p>
-
-          <div className="hero-cta-row">
-            <button
-              className="btn-solid"
-              onClick={() => onNavigate('projects')}
-            >
-              View my work →
-            </button>
-            <button
-              className="btn-outline"
-              onClick={() => onNavigate('contact')}
-            >
-              Get in touch
-            </button>
-          </div>
-        </div>
-
-        {/* Right — Animated avatar illustration */}
-        <div className="hero-right p-anim">
-          <img
-            src={avatarFrames[frameIndex].src}
-            alt="Joel working at his desk"
-            className="hero-avatar"
-            draggable="false"
-          />
-        </div>
-
+    <div className={`home ${status}`}>
+      <div className="desk" ref={host} />
+      <div className="hello">
+        <h1>Hi, I'm Joel</h1>
+        <p>{status === 'failed' ? 'I build data systems in Singapore.' : 'This is my desk. Pick anything up.'}</p>
       </div>
 
-      {/* ── Selected Work ── */}
-      <div className="work-section p-anim">
-        <div className="work-header">
-          <p className="hero-recent-label">selected work</p>
+      <div className="labels" ref={labels}>
+        {THINGS.map(t => (
           <button
-            className="hero-see-all"
-            onClick={() => onNavigate('projects')}
+            key={t.id}
+            data-id={t.id}
+            className={`${t.to && t.id !== 'me' ? 'goes ' : ''}${hover === t.id ? 'on' : ''}`}
+            onClick={() => setOpen(t.id)}
           >
-            All projects →
+            {t.label}
           </button>
-        </div>
-
-        <div className="work-grid">
-          {featuredProjects.map(p => (
-            <button
-              key={p.slug}
-              className="work-card"
-              onClick={() => navigate(`/projects/${p.slug}`)}
-            >
-              <div className="work-card-meta">
-                <span>{p.badgeLabel}</span>
-                <span>{p.year}</span>
-              </div>
-              <h3 className="work-card-name">{p.name}</h3>
-              <p className="work-card-tagline">{p.tagline}</p>
-              <span className="work-card-cta">Read more →</span>
-            </button>
-          ))}
-        </div>
+        ))}
       </div>
-    </section>
+
+      {thing && (
+        <section className="card" aria-live="polite">
+          <h2>{thing.title}</h2>
+          <p>{thing.text}</p>
+          <div className="card-actions">
+            {thing.to && <Link className="pill solid" to={thing.to}>{thing.action}</Link>}
+            <button className="pill" ref={back} onClick={() => setOpen(null)}>Back to the desk</button>
+          </div>
+        </section>
+      )}
+
+      {status === 'ready' && !open && (
+        <div className="desk-controls">
+          <button className="pill" onClick={() => setNight(n => !n)}>{night ? 'Daytime' : 'Evening'}</button>
+          <button className="pill" onClick={() => setMoving(m => !m)}>{moving ? 'Pause' : 'Play'}</button>
+        </div>
+      )}
+    </div>
   )
 }

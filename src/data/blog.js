@@ -1,23 +1,13 @@
-/*
- tag: 'badge-ml' / 'badge-nlp' / 'badge viz' / 'badge-eng,
-    tagLabel: 'Machine Learning' / 'NLP' / 'Data Viz' / 'MLOps,
-    date: 'Jan 2025',
-    read: '5 min',
-    slug: 'why-shap-values-changed-how-i-present-ml-results',
-    title: 'Why SHAP Values Changed How I Present ML Results',
-    excerpt: "Black-box models don't get adopted. Here's how SHAP made my churn model explainable — and got it shipped.",
-*/
-
-
+// blog.js
+// Each post needs a Markdown file: src/data/blog/<slug>.md
 
 const POSTS = [
- {tag: 'badge-blue',
-    tagLabel: 'Machine Learning',
-    date: 'Mar 2025',
+ {
+    date: 'Mar 2026',
     read: '10 min',
     slug: 'forecasting',
     title: 'Becoming a Psychic Revenue Wizard',
-    excerpt: "How I overhauled my company's revenue forecasting system, and what I've learnt from it."
+    excerpt: "I spent weeks finding the right forecasting model. Then a simpler method beat it."
   },
 ]
 
