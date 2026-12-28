@@ -2,14 +2,14 @@
 // Loaded only on the Home page. mountDesk() draws into `host` and moves the buttons in `labels` to sit on their objects.
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import flowers from '../../assets/flower-sticker.webp'
+import { drawMap } from '../map/usMap'
 
-export async function mountDesk({ host, labels, photos, onHover, onPick }) {
+export async function mountDesk({ host, labels, photos, places, onHover, onPick }) {
   // The fonts are painted onto the screens and paper, so wait for them, but not forever.
-  const fonts = [
-    '70px "Nanum Pen Script"',
-    '600 20px "Bricolage Grotesque"',
-    '700 20px "Bricolage Grotesque"',
-  ].map((f) => document.fonts.load(f, 'abc'))
+  const fonts = ['70px "Nanum Pen Script"', '600 20px "Bricolage Grotesque"', '700 20px "Bricolage Grotesque"'].map((f) =>
+    document.fonts.load(f, 'abc'),
+  )
   await Promise.race([Promise.allSettled(fonts), new Promise((r) => setTimeout(r, 2500))])
   let lap, lapG, pho, phoG, phone, phones, page, gLap, gNote, discSpin
   const S = new T.Scene()
@@ -49,8 +49,7 @@ export async function mountDesk({ host, labels, photos, onHover, onPick }) {
     p.add(o)
     return o
   }
-  const box = (w, h, d, r = 0.04) =>
-      new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)),
+  const box = (w, h, d, r = 0.04) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)),
     cyl = (a, b, h, n = 48) => new T.CylinderGeometry(a, b, h, n)
   const lathe = (p, n = 64) =>
     new T.LatheGeometry(
@@ -196,15 +195,7 @@ export async function mountDesk({ host, labels, photos, onHover, onPick }) {
         g.font = '58px "Nanum Pen Script"'
         const l = side
           ? ['why did it break?', '', '1. check the data', '2. check the check', '3. then the model']
-          : [
-              'things to write up',
-              '',
-              '- 74% vs 44%',
-              '- the wrong table',
-              '- simple one won',
-              '',
-              '  (start here)',
-            ]
+          : ['things to write up', '', '- 74% vs 44%', '- the wrong table', '- simple one won', '', '  (start here)']
         l.forEach((t, i) => g.fillText(t, 60, 150 + i * 92))
         g.strokeStyle = '#1a1a1a'
         g.lineWidth = 4
@@ -233,27 +224,14 @@ export async function mountDesk({ host, labels, photos, onHover, onPick }) {
       const p = g.attributes.position
       for (let i = 0; i < p.count; i++) {
         const u = s ? (p.getX(i) + 0.84) / 1.68 : (0.84 - p.getX(i)) / 1.68
-        p.setY(
-          i,
-          0.09 + 0.2 * Math.sin(Math.min(1, u * 1.25) * Math.PI) * Math.exp(-u * 1.2) + 0.03 * (1 - u),
-        )
+        p.setY(i, 0.09 + 0.2 * Math.sin(Math.min(1, u * 1.25) * Math.PI) * Math.exp(-u * 1.2) + 0.03 * (1 - u))
       }
       g.computeVertexNormals()
       const q = add(g, TM(pg(s), 0.95), s ? 0.85 : -0.85, 0, 0, N)
       if (s) page = [q, Float32Array.from(p.array)]
     }
     for (let i = 0; i < 20; i++)
-      add(
-        new T.TorusGeometry(0.085, 0.013, 8, 20),
-        M(0.3, { r: 0.3 }),
-        0,
-        0.12,
-        -1.02 + i * 0.107,
-        N,
-        0,
-        0,
-        0,
-      )
+      add(new T.TorusGeometry(0.085, 0.013, 8, 20), M(0.3, { r: 0.3 }), 0, 0.12, -1.02 + i * 0.107, N, 0, 0, 0)
     const p = new T.Group()
     p.position.set(0.95, 0.3, 0.35)
     p.rotation.set(0, 0.75, -0.02)
@@ -331,12 +309,14 @@ export async function mountDesk({ host, labels, photos, onHover, onPick }) {
   )
   add(cyl(0.37, 0.37, 0.36), M('#22343a'), 5.75, 2.36, -0.6)
   add(new T.TorusGeometry(0.24, 0.06, 12, 30, Math.PI), M('#22343a'), 5.75, 2.52, -0.6)
-  for (const [y, r, g] of [
-    [1.25, 0.24, '#ffffff'],
-    [0.68, 0.2, '#e0457b'],
-  ]) {
-    const c = new T.CylinderGeometry(0.537, 0.537, r * 2, 30, 1, true, -0.45, 0.9)
-    add(c, M(g), 5.75, y, -0.6)
+  {
+    // The flower sticker, wrapped round the side that faces the room
+    const wide = 2.05
+    const g = new T.CylinderGeometry(0.538, 0.538, 0.95, 40, 1, true, -0.24 - wide / 2, wide)
+    const map = new T.TextureLoader().load(flowers)
+    map.colorSpace = T.SRGBColorSpace
+    map.anisotropy = 8
+    add(g, new T.MeshStandardMaterial({ map, transparent: true, roughness: 0.4 }), 5.75, 0.98, -0.6).castShadow = false
   }
   // books
   {
@@ -462,7 +442,7 @@ export async function mountDesk({ host, labels, photos, onHover, onPick }) {
     }
     g.translate(0, -h / 2, 0)
     g.computeVertexNormals()
-    add(g, TM(tex(900, Math.round((900 * h) / w), f), 0.55), 0, 0, 0, G)
+    add(g, TM(tex(1800, Math.round((1800 * h) / w), f), 0.55), 0, 0, 0, G)
     add(
       box(0.5, 0.17, 0.01, 0.004),
       M(['#ff8fb8', '#8fd3ff', '#ffe066'][flutter.length % 3]),
@@ -479,35 +459,37 @@ export async function mountDesk({ host, labels, photos, onHover, onPick }) {
     g.fillStyle = '#f6f6f4'
     g.fillRect(0, 0, w, h)
     g.fillStyle = '#222'
-    g.font = '70px "Nanum Pen Script"'
+    g.font = '140px "Nanum Pen Script"'
     g.textAlign = 'center'
-    g.fillText(t, w / 2, h - 34)
+    g.fillText(t, w / 2, h - 68)
   }
   const prints = []
   function paint(p) {
     const { g, w, h, cap, img, note } = p
-    if (!img) {
+    if (p.id === 'barbara') {
+      drawMap(g, w, h, places, true).then(() => p.t && (p.t.needsUpdate = true))
+    } else if (!img) {
       g.fillStyle = '#fdfcf7'
       g.fillRect(0, 0, w, h)
       g.fillStyle = '#22327a'
-      g.font = '118px "Nanum Pen Script"'
+      g.font = '236px "Nanum Pen Script"'
       g.textAlign = 'center'
-      note.forEach((t, i) => g.fillText(t, w / 2, h / 2 + 36 + (i - (note.length - 1) / 2) * 118))
+      note.forEach((t, i) => g.fillText(t, w / 2, h / 2 + 72 + (i - (note.length - 1) / 2) * 236))
     } else {
-      const a = w - 72,
-        b = h - (h > w ? 150 : 140)
+      const a = w - 144,
+        b = h - 280
       frame(g, w, h, cap)
       const k = Math.max(a / img.width, b / img.height),
         q = a / k,
         z = b / k
       g.imageSmoothingQuality = 'high'
-      g.drawImage(img, (img.width - q) / 2, (img.height - z) * (h > w ? 0.3 : 0.5), q, z, 36, 36, a, b)
+      g.drawImage(img, (img.width - q) / 2, (img.height - z) * (h > w ? 0.3 : 0.5), q, z, 72, 72, a, b)
     }
     if (p.t) p.t.needsUpdate = true
   }
   for (const [id, x, y, w, h, rz, cap, note] of [
     ['me', -5.6, 3.2, 1.95, 2.45, 0.035, "hi, that's me", ['hello!', "I'm Joel"]],
-    ['barbara', -3.15, 3.3, 2.45, 2, -0.03, 'Santa Barbara', ['Santa Barbara,', 'my first time', 'away']],
+    ['barbara', -3.05, 3.3, 2.75, 2, -0.03],
   ]) {
     const p = { id, cap, note }
     pic(x, y, w, h, rz, (g, W, H) => {
@@ -823,11 +805,7 @@ export async function mountDesk({ host, labels, photos, onHover, onPick }) {
       const B = new T.Group()
       Q.add(B)
       stems.push([B, i * 0.7, 0.06 + 0.05 * l])
-      const c = new T.QuadraticBezierCurve3(
-        new T.Vector3(),
-        new T.Vector3(0, l * 0.8, b * 0.15),
-        new T.Vector3(0, l, b),
-      )
+      const c = new T.QuadraticBezierCurve3(new T.Vector3(), new T.Vector3(0, l * 0.8, b * 0.15), new T.Vector3(0, l, b))
       add(new T.TubeGeometry(c, 10, 0.022, 6), M('#5a9a55'), 0, 0, 0, B)
       const m = add(leaf(), LT[i % 4], 0, l, b, B, 0.75 + b * 0.6, 0, 0)
       m.rotation.order = 'YXZ'
@@ -1077,9 +1055,7 @@ void main(){vec2 u=v;
     if (A) {
       const [x, y, w, h] = A,
         d = n ? ((w * 1.42) / cam.aspect) * 0.98 : Math.max(h * 2.15, 3.9)
-      return n
-        ? [V(x, y - d * 0.1, -3 + d), V(x, y - d * 0.1, -3)]
-        : [V(x + d * 0.27, y, -3 + d), V(x + d * 0.27, y, -3)]
+      return n ? [V(x, y - d * 0.1, -3 + d), V(x, y - d * 0.1, -3)] : [V(x + d * 0.27, y, -3 + d), V(x + d * 0.27, y, -3)]
     }
     const k = n ? (1.5 / Math.max(0.45, cam.aspect)) * 0.52 : 1,
       o = n ? 0 : 1
@@ -1158,11 +1134,7 @@ void main(){vec2 u=v;
     const ray = new T.Raycaster(),
       hit = (e) => {
         ray.setFromCamera(new T.Vector2((e.clientX / vw) * 2 - 1, 1 - (e.clientY / vh) * 2), cam)
-        for (
-          let o = ray.intersectObjects(S.children, true).find((h) => h.object.isMesh)?.object;
-          o;
-          o = o.parent
-        )
+        for (let o = ray.intersectObjects(S.children, true).find((h) => h.object.isMesh)?.object; o; o = o.parent)
           if (own.has(o)) return own.get(o)
         return null
       }
@@ -1218,18 +1190,14 @@ void main(){vec2 u=v;
       g.rotation.z = -a * (w * 1.5 + 0.3) + a * 0.9 * Math.sin(t * 2.1 + o * 1.3)
     }
     for (const [g, o, a] of flutter)
-      g.rotation.x =
-        -a * Math.max(0, w - 0.25) * (1 + 0.6 * Math.sin(t * 5 + o) + 0.3 * Math.sin(t * 9.3 + o))
+      g.rotation.x = -a * Math.max(0, w - 0.25) * (1 + 0.6 * Math.sin(t * 5 + o) + 0.3 * Math.sin(t * 9.3 + o))
     phones.rotation.z = 0.022 * Math.sin(t * 1.3) * (0.4 + w)
     {
       const [m, b] = page,
         p = m.geometry.attributes.position
       for (let i = 0; i < p.count; i++) {
         const u = Math.max(0, (b[i * 3] + 0.84) / 1.68 - 0.45)
-        p.setY(
-          i,
-          b[i * 3 + 1] + u * u * Math.max(0, w - 0.3) * (0.5 + 0.22 * Math.sin(t * 6 + b[i * 3 + 2] * 2)),
-        )
+        p.setY(i, b[i * 3 + 1] + u * u * Math.max(0, w - 0.3) * (0.5 + 0.22 * Math.sin(t * 6 + b[i * 3 + 2] * 2)))
       }
       p.needsUpdate = true
       m.geometry.computeVertexNormals()

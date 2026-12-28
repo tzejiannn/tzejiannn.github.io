@@ -6,6 +6,7 @@ import Projects    from './components/panels/Projects'
 import Resume      from './components/panels/resume'
 import Blog        from './components/panels/Blog'
 import Contact     from './components/panels/Contact'
+import Travels     from './components/panels/Travels'
 import ProjectPage from './pages/projects/ProjectPage'
 import BlogPost    from './pages/blog/BlogPost'
 import { SECTIONS } from './data/sections'
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/resume" element={<Resume />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
+        <Route path="/travels" element={<Travels />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

@@ -2,8 +2,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { THINGS } from '../../data/desk'
+import { PLACES } from '../../data/places'
 
 const PHOTOS = Object.fromEntries(THINGS.map(t => [t.id, t.photo]))
+const PAGES = ['laptop', 'notebook', 'phone']
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function Home() {
@@ -27,6 +29,7 @@ export default function Home() {
           host: host.current,
           labels: labels.current,
           photos: PHOTOS,
+          places: PLACES,
           onHover: setHover,
           onPick: setOpen,
         })
@@ -78,7 +81,7 @@ export default function Home() {
           <button
             key={t.id}
             data-id={t.id}
-            className={`${t.to && t.id !== 'me' ? 'goes ' : ''}${hover === t.id ? 'on' : ''}`}
+            className={`${PAGES.includes(t.id) ? 'goes ' : ''}${hover === t.id ? 'on' : ''}`}
             onClick={() => setOpen(t.id)}
           >
             {t.label}
@@ -90,6 +93,7 @@ export default function Home() {
         <section className="card" aria-live="polite">
           <h2>{thing.title}</h2>
           <p>{thing.text}</p>
+          {thing.more && <p>{thing.more}</p>}
           <div className="card-actions">
             {thing.to && <Link className="pill solid" to={thing.to}>{thing.action}</Link>}
             <button className="pill" ref={back} onClick={() => setOpen(null)}>Back to the desk</button>

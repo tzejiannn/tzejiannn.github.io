@@ -1,8 +1,10 @@
 // desk.js
 // The things on the Home page desk that can be picked up, in tab order.
 // `id` matches the object in components/desk/scene.js. `to` adds a button that opens another page.
-// `photo` (me and barbara only): put the picture in public/photos/ and add its path, e.g. '/photos/joel.jpg'.
+// `photo` (me only): put the picture in public/photos/ and add its path, e.g. '/photos/joel.jpg'.
 //   While it is null, the wall shows a handwritten note instead.
+
+import { PARKS } from './places'
 
 export const THINGS = [
   {
@@ -16,10 +18,12 @@ export const THINGS = [
   },
   {
     id: 'barbara',
-    label: 'Santa Barbara',
+    label: 'My semester in the US',
     title: 'The semester I left home',
     text: 'I spent a semester at UC Santa Barbara. It was my first time living outside Singapore, and I found out I learn fastest when nothing is familiar.',
-    photo: null,
+    more: `The map has everywhere I've been in the States so far, including ${PARKS} national parks.`,
+    to: '/travels',
+    action: 'Open the map',
   },
   {
     id: 'ultimate',
