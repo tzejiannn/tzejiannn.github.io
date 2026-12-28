@@ -7,7 +7,7 @@ const POSTS = [
     read: '10 min',
     slug: 'forecasting',
     title: 'Becoming a Psychic Revenue Wizard',
-    excerpt: "I spent weeks finding the right forecasting model. Then a simpler method beat it."
+    excerpt: "Using forecasting models to predict the future!"
   },
 ]
 

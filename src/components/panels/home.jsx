@@ -73,7 +73,7 @@ export default function Home() {
       <div className="desk" ref={host} />
       <div className="hello">
         <h1>Hi, I'm Joel</h1>
-        <p>{status === 'failed' ? 'I build data systems in Singapore.' : 'This is my desk. Pick anything up.'}</p>
+        <p>{status === 'failed' ? 'I enjoy working with data to build reliable systems.' : 'This is my desk. Have a look around.'}</p>
       </div>
 
       <div className="labels" ref={labels}>

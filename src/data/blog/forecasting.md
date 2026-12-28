@@ -1,7 +1,8 @@
-*Updated December 2026: I finished this post after the comparison was done. The ending is not the one I expected.*
+*Okay, I lied, im not actually psychic, but since you're here might as well continue reading*
 
 ## The Problem
-In the first half of 2026 I was a Data Analyst Intern at FreeWheel, part of Comcast. One of my tasks was to track daily revenue across multiple streams. This included tracking our progress towards targets, alerting the team whenever there was an unusual dip or spike, and generating revenue forecasts to see if we were on track to hit our targets. I've learnt that when my team’s performance is measured by a hard number, a simple "it looks like we’ll be fine" is not a very reassuring data point. 
+During my time as a data analyst, One of my tasks was to track daily revenue across multiple streams. This included tracking our progress towards targets, alerting the team whenever there was an unusual dip or spike, and generating revenue forecasts to see if we were on track to hit our targets. This last part
+was tricky, how do I look into the future and reassure the team that we're on the right track?
 
 ## Projections vs. Reality
 When I first arrived, the team was using two primary methods to forecast the revenue for the coming days/months/year. While they were quick, they felt more like **projections** rather than true **forecasts**:
@@ -10,11 +11,11 @@ When I first arrived, the team was using two primary methods to forecast the rev
 2.  **The "Forever Average":** Taking the average daily net revenue from the entire historical period and applying that single number to every single day in the future.
 
 ## The Limitation
-In the field that I was working in, these methods have a major blind spot.
-* **The 7-Day Running Average** is extremely reactive. If any of our revenue streams had a one-day technical glitch or a random traffic spike, the entire month's forecast would "dip" or "spike" mathematically. 
+After a while, I started to notice that these methods have major blind spots.
+* **The 7-Day Running Average** is extremely reactive. If any of our revenue streams had a one-day technical glitch or a random traffic spike, the entire month's forecast would "dip" or "spike" as well. 
 * **The Forever Average** is the opposite. It’s too sluggish. It ignores the fact that a Monday in March looks nothing like a Sunday in August. 
 
-Using these methods in a volatile market felt like trying to drive a car by only looking at the rearview mirror. We weren't accounting for factors like **seasonality**, **revenue shocks**, or **evolving trends**. As a result, our forecasted numbers would always skew from the actual numbers. For the dashboard's forecasting to be of any help to the team, I knew I had to be proactive and find a more robust solution.
+The digital advertising market is a volatile one and using these methods wasn't going to cut it. We weren't accounting for qualitative factors like **seasonality**, **revenue shocks**, or **evolving trends**. As a result, our forecasted numbers would always skew from the actual numbers. For the dashboard's forecasting to be of any help to the team, I knew I had to be proactive and find a more robust solution.
 
 ---
 
@@ -105,16 +106,14 @@ By using linear algebra to reconcile our granular stream-level forecasts with th
 
 ---
 
-## The Results: My Model Lost
-With the international data science team, I compared three approaches side by side: the legacy linear method, the off-the-shelf time-series model, and a custom trend method.
+## The Results: Whoops I got too lost in the sauce
+AutoARIMA was my baby, and I had thrown it in a cruel, cruel world. A world where I simply did not have access to enough data / features for the model to learn
+from. I tunnel visioned so deep into looking for the 'best' method that I didn't think of what 'best' truly meant.
 
-The custom method compares a 7-day rolling extrapolation with a 6-month trend and uses the two to set an expected range for each network. We then adjusted by hand for outliers, seasonality and market news.
+So, I consulted with the international data science team and we worked together to create a custom trend method.
 
-The custom method came out ahead of both. That is what went into the dashboards for 20 APAC networks, and it informed the Commercial Director's quarterly planning.
+The custom method compares a 7-day rolling extrapolation with a 6-month trend and uses the two to set an expected range for each network. We then adjusted by hand for outliers, seasonality and market news. This last part of qualitative tuning, turned out to be the missing piece of the puzzle. I spent so long thinking how
+I could get a model to learn about all the qualitative aspects when in reality, my colleagues were the fountain of knowledge and context that I needed. Granted, 
+this process is no longer fully automated, but it's these kind of things that remind me to always think outside the box.
 
-## What I Learnt
-* **Test before you fall in love.** I had written most of this post before I had results. The comparison was worth more than all the reasoning that came before it.
-* **Sophisticated is not the same as accurate.** Complexity adds places to fail without always adding value.
-* **People have to trust the number.** An expected range, with a reason behind it, is something an account manager can work with.
-
-I didn't become a psychic revenue wizard. I did become someone who checks.
+That is what went into the dashboards for 20 APAC networks, and it informed the Commercial Director's quarterly planning. Although, I didn't get to stay long enough for the full evaluation of this model. The whole process taught me a lot about the decision making process for building systems and that sometimes, best isn't always better.

@@ -3,6 +3,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import flowers from '../../assets/flower-sticker.webp'
+import eusoffJersey from '../../assets/eusoff-jersey.jpg'
 import { drawMap } from '../map/usMap'
 
 export async function mountDesk({ host, labels, photos, places, onHover, onPick }) {
@@ -112,6 +113,32 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick 
     -3.1,
   )
   for (const x of [-7.25, 7.25]) add(box(0.26, 4.7, 0.4), wd2, x, 2.3, -3)
+  add(box(14.76, 0.26, 0.4), wd2, 0, 4.65, -3)
+  // framed wall art beside the pinboard (background character, non-interactive)
+  {
+    const frameBack = M('#1c1e22', { r: 0.7 })
+    const loader = new T.TextureLoader()
+    for (const [src, x, y, w, h, rz] of [
+      [eusoffJersey, 8.95, 3.25, 2.45, 2.98, -0.01],
+    ]) {
+      const F = new T.Group()
+      F.position.set(x, y, -3.2)
+      F.rotation.z = rz
+      S.add(F)
+      add(box(w, h, 0.08, 0.012), frameBack, 0, 0, 0, F)
+      const map = loader.load(src)
+      map.colorSpace = T.SRGBColorSpace
+      map.anisotropy = 8
+      add(
+        new T.PlaneGeometry(w - 0.02, h - 0.02),
+        new T.MeshStandardMaterial({ map, roughness: 0.42 }),
+        0,
+        0,
+        0.042,
+        F,
+      ).castShadow = false
+    }
+  }
   const strip = add(box(0.1, 0.1, 0.1), new T.MeshStandardMaterial({ emissive: 0xffffff }), 0, -9, 0)
   // desk mat
   add(box(9.2, 0.05, 3.7, 0.02), M('#23262d', { r: 0.95 }), 0.9, 0.03, 1.05)
@@ -194,8 +221,8 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick 
         g.fillStyle = '#22327a'
         g.font = '58px "Nanum Pen Script"'
         const l = side
-          ? ['why did it break?', '', '1. check the data', '2. check the check', '3. then the model']
-          : ['things to write up', '', '- 74% vs 44%', '- the wrong table', '- simple one won', '', '  (start here)']
+          ? ['why did it break?', '', '1. check the data', '2. check the model', '3. check the output']
+          : ['to do list', '', 'push PR for fix', 'get lunch (hungry)', 'call later with da boss', '',]
         l.forEach((t, i) => g.fillText(t, 60, 150 + i * 92))
         g.strokeStyle = '#1a1a1a'
         g.lineWidth = 4
@@ -213,8 +240,11 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick 
           }
           g.stroke()
         } else {
+          // Circle line index 3 ('get lunch (hungry)') using its measured text width
+          const row = 3
+          const tw = g.measureText(l[row]).width
           g.beginPath()
-          g.ellipse(230, 424, 190, 40, -0.03, 0, 7)
+          g.ellipse(60 + tw / 2, 150 + row * 92 - 14, tw / 2 + 26, 38, -0.02, 0, Math.PI * 2)
           g.stroke()
         }
       })
@@ -832,9 +862,10 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick 
     add(new T.SphereGeometry(0.075, 20, 16), M('#ffe066', { r: 0.35 }), 0, 0, 0.09, camr)
   }
   const things = { ultimate: [-0.75, 3.45, 1.4, 1.4], travel: [1.75, 3.3, 1.75, 1.9] }
-  for (const [x, y, z, a, l, co] of [
-    [5.75, 3.95, 1.05, 0.06, ['check it', 'again'], '#ffe45c'],
-    [6.55, 3.45, 0.95, -0.09, ['role from', '2027!'], '#ff9cc2'],
+  // sticky notes: [x, y, size, tilt, lines, color, fontSize]
+  for (const [x, y, z, a, l, co, fs = 74] of [
+    [5.45, 4.3, 1.0, 0.06, ['but do so with', 'all your heart!'], '#ffe45c', 55],
+    [5.85, 3.25, 0.96, -0.08, ['DBAFF!'], '#ff9cc2', 80],
   ]) {
     const g = new T.PlaneGeometry(z, z, 10, 10),
       p = g.attributes.position
@@ -849,9 +880,12 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick 
             q.fillStyle = co
             q.fillRect(0, 0, w, h)
             q.fillStyle = '#111'
-            q.font = '74px "Nanum Pen Script"'
+            q.font = `${fs}px "Nanum Pen Script"`
             q.textAlign = 'center'
-            l.forEach((t, i) => q.fillText(t, w / 2, 130 + i * 76))
+            q.textBaseline = 'middle'
+            const lh = fs * 1.05
+            const startY = h / 2 - ((l.length - 1) * lh) / 2
+            l.forEach((t, i) => q.fillText(t, w / 2, startY + i * lh))
           }),
         ),
         x,
@@ -1263,9 +1297,9 @@ void main(){vec2 u=v;
       held.l.lerp(l, e)
     }
     const n = nar(),
-      z = n ? Math.min(37, 17 / Math.max(0.45, cam.aspect)) : 13.7 * Math.max(1, 1.6 / cam.aspect),
+      z = n ? Math.min(34, 15.8 / Math.max(0.45, cam.aspect)) : 13.7 * Math.max(1, 1.6 / cam.aspect),
       hp = V((n ? 0 : 0.45) + at[0] * 1.1 + 0.05 * Math.sin(t * 0.3), 4.7 - at[1] * 0.4, z - 0.6),
-      hl = V(at[0] * 0.12, n ? 4.2 : 2.95, -1),
+      hl = V(at[0] * 0.12, n ? 3.7 : 2.95, -1),
       m = smooth(Math.min(1, mix * 1.005))
     cam.position.lerpVectors(hp, held.p, m)
     cam.lookAt(hl.lerp(held.l, m))
