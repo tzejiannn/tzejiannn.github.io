@@ -222,6 +222,11 @@ majority class from dominating the evaluation.\r
 SMOTE was applied before cross-validation. GridSearchCV with 3-fold CV\r
 was used for all three models, tuning on the resampled training data.\r
 \r
+**A limitation:** because resampling came first, synthetic examples could\r
+appear in the validation folds, so the cross-validation scores were\r
+probably optimistic. The results below come from the untouched test set.\r
+Next time I would put SMOTE inside the pipeline so it runs within each fold.\r
+\r
 ![Tuning Workflow](/imdb/imdb_workflow.png)\r
 \r
 *Figure 13 — Pipeline: Raw data → SMOTE resampling → GridSearchCV → Selected Random Forest*\r
