@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc">
+  <title id="title">How ST-GCN reads a sign</title>
+  <desc id="desc">Four-stage diagram of a Spatio-Temporal Graph Convolutional Network for sign language recognition: spatial convolution over 27 skeleton joints, temporal convolution across a 9-frame window, 10 stacked ST-GCN blocks, and global average pooling to classify 67 signs.</desc>
+
+  <defs>
+    <style>
+      .bg       { fill: #faf9f5; }
+      .card     { fill: #ffffff; stroke: #dcdbd6; stroke-width: 1.5; }
+      .card-hi  { fill: #ffffff; stroke: #111111; stroke-width: 2.4; }
+      .card-sub { fill: #f3f2ee; stroke: #d4d3ce; stroke-width: 1.4; }
+      .title    { font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 38px; font-weight: 700; fill: #111111; letter-spacing: -0.025em; }
+      .subtitle { font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 18px; font-weight: 400; fill: #666666; }
+      .step-h   { font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 19px; font-weight: 700; fill: #111111; letter-spacing: -0.01em; }
+      .step-p   { font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14.5px; font-weight: 400; fill: #666666; }
+      .micro    { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: 11.5px; font-weight: 600; fill: #777777; letter-spacing: 0.04em; }
+      .label-b  { font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 16px; font-weight: 700; fill: #111111; }
+      .label-m  { font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14.5px; font-weight: 500; fill: #444444; }
+      .label-s  { font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; font-weight: 400; fill: #777777; }
+      .rail-lbl { font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 16px; font-weight: 600; fill: #111111; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#888888" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <!-- Canvas background matching portfolio viz assets -->
+  <rect class="bg" width="1280" height="720" />
+
+  <!-- Header -->
+  <text x="64" y="84" class="title">How ST-GCN reads a sign</text>
+  <text x="64" y="116" class="subtitle">27 skeleton joints across frames — spatial handshape first, then movement across time</text>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       STAGE 1: SPATIAL GRAPH STEP
+       ═══════════════════════════════════════════════════════════════ -->
+  <g>
+    <rect x="64" y="156" width="262" height="302" rx="14" class="card" />
+    <text x="84" y="184" class="micro">FRAME t · 27 JOINTS</text>
+
+    <!-- Upper body skeleton (muted gray — 7 joints: nose, eyes, shoulders, elbows) -->
+    <g stroke="#9b9b9b" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <!-- Head/face -->
+      <line x1="182" y1="224" x2="195" y2="234" />
+      <line x1="208" y1="224" x2="195" y2="234" />
+      <!-- Neck to shoulder midpoint & shoulders -->
+      <line x1="195" y1="234" x2="195" y2="268" stroke-dasharray="3 4" />
+      <line x1="146" y1="268" x2="244" y2="268" />
+      <!-- Arms to elbows -->
+      <line x1="146" y1="268" x2="118" y2="334" />
+      <line x1="244" y1="268" x2="274" y2="328" />
+      <!-- Forearms to wrists -->
+      <line x1="118" y1="334" x2="146" y2="366" stroke="#444444" />
+      <line x1="274" y1="328" x2="238" y2="306" stroke="#111111" stroke-width="2.6" />
+    </g>
+
+    <!-- Upper body joint nodes -->
+    <g fill="#888888">
+      <circle cx="182" cy="224" r="3.5" />
+      <circle cx="208" cy="224" r="3.5" />
+      <circle cx="195" cy="234" r="4" />
+      <circle cx="146" cy="268" r="4.5" />
+      <circle cx="244" cy="268" r="4.5" />
+      <circle cx="118" cy="334" r="4.2" />
+      <circle cx="274" cy="328" r="4.2" />
+    </g>
+
+    <!-- Left hand (10 joints, crisp black) -->
+    <g stroke="#111111" stroke-width="2" stroke-linecap="round">
+      <line x1="146" y1="366" x2="132" y2="390" />
+      <line x1="146" y1="366" x2="141" y2="404" />
+      <line x1="146" y1="366" x2="152" y2="406" />
+      <line x1="146" y1="366" x2="162" y2="400" />
+      <line x1="146" y1="366" x2="168" y2="387" />
+    </g>
+    <g fill="#111111">
+      <circle cx="146" cy="366" r="4.5" />
+      <circle cx="138" cy="379" r="2.6" /><circle cx="132" cy="390" r="2.8" />
+      <circle cx="143" cy="387" r="2.6" /><circle cx="141" cy="404" r="2.8" />
+      <circle cx="149" cy="388" r="2.6" /><circle cx="152" cy="406" r="2.8" />
+      <circle cx="155" cy="384" r="2.6" /><circle cx="162" cy="400" r="2.8" />
+      <circle cx="158" cy="377" r="2.6" /><circle cx="168" cy="387" r="2.8" />
+    </g>
+
+    <!-- Right hand (signing hand — highlighted neighbourhood halo for spatial conv) -->
+    <circle cx="238" cy="284" r="38" fill="#111111" fill-opacity="0.06" stroke="#111111" stroke-width="1.3" stroke-dasharray="4 4" />
+    <g stroke="#111111" stroke-width="2.2" stroke-linecap="round">
+      <line x1="238" y1="306" x2="216" y2="288" />
+      <line x1="238" y1="306" x2="224" y2="266" />
+      <line x1="238" y1="306" x2="238" y2="260" />
+      <line x1="238" y1="306" x2="252" y2="266" />
+      <line x1="238" y1="306" x2="262" y2="278" />
+    </g>
+    <g fill="#111111">
+      <circle cx="238" cy="306" r="5" />
+      <circle cx="226" cy="296" r="2.8" /><circle cx="216" cy="288" r="3.1" />
+      <circle cx="230" cy="284" r="2.8" /><circle cx="224" cy="266" r="3.1" />
+      <circle cx="238" cy="281" r="2.8" /><circle cx="238" cy="260" r="3.1" />
+      <circle cx="246" cy="284" r="2.8" /><circle cx="252" cy="266" r="3.1" />
+      <circle cx="251" cy="291" r="2.8" /><circle cx="262" cy="278" r="3.1" />
+    </g>
+
+    <text x="195" y="440" text-anchor="middle" class="label-s">Connected joints share context</text>
+
+    <!-- Stage 1 caption -->
+    <text x="64" y="492" class="step-h">1. Spatial step</text>
+    <text x="64" y="517" class="step-p">Each joint updates from its connected</text>
+    <text x="64" y="537" class="step-p">neighbours to capture handshape.</text>
+  </g>
+
+  <!-- Connector 1 → 2 -->
+  <line x1="334" y1="307" x2="366" y2="307" stroke="#111111" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       STAGE 2: TEMPORAL WINDOW STEP
+       ═══════════════════════════════════════════════════════════════ -->
+  <g>
+    <rect x="374" y="156" width="298" height="302" rx="14" class="card" />
+    <text x="394" y="184" class="micro">SAME JOINT ACROSS TIME</text>
+
+    <!-- Subtle vertical frame guide lanes -->
+    <g stroke="#ecebe6" stroke-width="1.2">
+      <line x1="418" y1="210" x2="418" y2="392" />
+      <line x1="470" y1="210" x2="470" y2="392" />
+      <line x1="523" y1="210" x2="523" y2="392" stroke="#d0cfc9" stroke-dasharray="3 3" />
+      <line x1="576" y1="210" x2="576" y2="392" />
+      <line x1="628" y1="210" x2="628" y2="392" />
+    </g>
+
+    <!-- 5 miniature hand poses moving gently in an arc across time -->
+    <!-- Frame t-4 (faint) -->
+    <g transform="translate(418, 336)" opacity="0.32" stroke="#111111" stroke-width="1.7" fill="#111111" stroke-linecap="round">
+      <line x1="0" y1="0" x2="-12" y2="-22" /><line x1="0" y1="0" x2="-4" y2="-30" />
+      <line x1="0" y1="0" x2="5" y2="-30" /><line x1="0" y1="0" x2="13" y2="-22" />
+      <circle cx="0" cy="0" r="3.5" /><circle cx="-4" cy="-30" r="2.2" /><circle cx="5" cy="-30" r="2.2" />
+    </g>
+
+    <!-- Frame t-2 -->
+    <g transform="translate(470, 304)" opacity="0.55" stroke="#111111" stroke-width="1.8" fill="#111111" stroke-linecap="round">
+      <line x1="0" y1="0" x2="-12" y2="-22" /><line x1="0" y1="0" x2="-4" y2="-32" />
+      <line x1="0" y1="0" x2="5" y2="-32" /><line x1="0" y1="0" x2="14" y2="-23" />
+      <circle cx="0" cy="0" r="3.8" /><circle cx="-4" cy="-32" r="2.4" /><circle cx="5" cy="-32" r="2.4" />
+    </g>
+
+    <!-- Frame t (active center frame — crisp black) -->
+    <g transform="translate(523, 282)" stroke="#111111" stroke-width="2.2" fill="#111111" stroke-linecap="round">
+      <line x1="0" y1="0" x2="-14" y2="-22" /><line x1="0" y1="0" x2="-5" y2="-36" />
+      <line x1="0" y1="0" x2="5" y2="-36" /><line x1="0" y1="0" x2="15" y2="-24" />
+      <circle cx="0" cy="0" r="5" /><circle cx="-5" cy="-36" r="2.8" /><circle cx="5" cy="-36" r="2.8" />
+    </g>
+
+    <!-- Frame t+2 -->
+    <g transform="translate(576, 298)" opacity="0.55" stroke="#111111" stroke-width="1.8" fill="#111111" stroke-linecap="round">
+      <line x1="0" y1="0" x2="-12" y2="-22" /><line x1="0" y1="0" x2="-4" y2="-32" />
+      <line x1="0" y1="0" x2="5" y2="-32" /><line x1="0" y1="0" x2="14" y2="-23" />
+      <circle cx="0" cy="0" r="3.8" /><circle cx="-4" cy="-32" r="2.4" /><circle cx="5" cy="-32" r="2.4" />
+    </g>
+
+    <!-- Frame t+4 (faint) -->
+    <g transform="translate(628, 326)" opacity="0.32" stroke="#111111" stroke-width="1.7" fill="#111111" stroke-linecap="round">
+      <line x1="0" y1="0" x2="-12" y2="-22" /><line x1="0" y1="0" x2="-4" y2="-30" />
+      <line x1="0" y1="0" x2="5" y2="-30" /><line x1="0" y1="0" x2="13" y2="-22" />
+      <circle cx="0" cy="0" r="3.5" /><circle cx="-4" cy="-30" r="2.2" /><circle cx="5" cy="-30" r="2.2" />
+    </g>
+
+    <!-- Temporal trajectory curve threading the wrist joint across the 9-frame window -->
+    <path d="M 418 336 C 446 318, 488 282, 523 282 C 558 282, 598 308, 628 326"
+          fill="none" stroke="#111111" stroke-width="2.6" stroke-linecap="round" />
+
+    <!-- Active target ring on center joint -->
+    <circle cx="523" cy="282" r="10.5" fill="none" stroke="#111111" stroke-width="1.6" />
+
+    <!-- Frame tick labels -->
+    <text x="418" y="408" text-anchor="middle" class="micro">t−4</text>
+    <text x="470" y="408" text-anchor="middle" class="micro">t−2</text>
+    <text x="523" y="408" text-anchor="middle" class="micro" style="fill:#111111">t</text>
+    <text x="576" y="408" text-anchor="middle" class="micro">t+2</text>
+    <text x="628" y="408" text-anchor="middle" class="micro">t+4</text>
+
+    <!-- 9-frame bracket -->
+    <path d="M 418 424 V 432 H 628 V 424" fill="none" stroke="#888888" stroke-width="1.3" />
+    <text x="523" y="448" text-anchor="middle" class="label-s">9-frame window (4 before, 4 after)</text>
+
+    <!-- Stage 2 caption -->
+    <text x="374" y="492" class="step-h">2. Temporal step</text>
+    <text x="374" y="517" class="step-p">Combines each joint's trajectory over</text>
+    <text x="374" y="537" class="step-p">nine frames to capture movement.</text>
+  </g>
+
+  <!-- Connector 2 → 3 -->
+  <line x1="680" y1="307" x2="712" y2="307" stroke="#111111" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       STAGE 3: STACKED x10 ST-GCN BLOCKS
+       ═══════════════════════════════════════════════════════════════ -->
+  <g>
+    <!-- Layered back blocks showing 10-block depth -->
+    <rect x="724" y="176" width="186" height="248" rx="13" class="card-sub" />
+    <rect x="738" y="190" width="186" height="248" rx="13" class="card-sub" />
+
+    <!-- Front active block -->
+    <rect x="752" y="204" width="186" height="248" rx="13" class="card-hi" />
+    <text x="845" y="232" text-anchor="middle" class="micro" style="fill:#111111">×10 ST-GCN BLOCKS</text>
+
+    <!-- Inner Spatial conv pill -->
+    <rect x="774" y="252" width="142" height="46" rx="8" class="card-sub" />
+    <text x="845" y="280" text-anchor="middle" class="label-b">Spatial conv</text>
+
+    <!-- Vertical arrow between Spatial and Temporal -->
+    <line x1="845" y1="302" x2="845" y2="328" stroke="#111111" stroke-width="1.8" marker-end="url(#arrow)" />
+
+    <!-- Inner Temporal conv pill -->
+    <rect x="774" y="334" width="142" height="46" rx="8" class="card-sub" />
+    <text x="845" y="362" text-anchor="middle" class="label-b">Temporal conv</text>
+
+    <!-- Progression footer inside block -->
+    <line x1="774" y1="404" x2="916" y2="404" stroke="#e3e2dd" stroke-width="1.2" />
+    <text x="845" y="428" text-anchor="middle" class="label-s">Local motion → full sign</text>
+
+    <!-- Stage 3 caption -->
+    <text x="724" y="492" class="step-h">3. Stack ×10 blocks</text>
+    <text x="724" y="517" class="step-p">Early blocks learn local details;</text>
+    <text x="724" y="537" class="step-p">deeper blocks span the whole sign.</text>
+  </g>
+
+  <!-- Connector 3 → 4 -->
+  <line x1="946" y1="307" x2="978" y2="307" stroke="#111111" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       STAGE 4: GLOBAL AVERAGE POOL & PREDICTION
+       ═══════════════════════════════════════════════════════════════ -->
+  <g>
+    <!-- Global Average Pool box -->
+    <rect x="986" y="156" width="230" height="72" rx="12" class="card-sub" />
+    <text x="1101" y="187" text-anchor="middle" class="label-b">Global average pool</text>
+    <text x="1101" y="209" text-anchor="middle" class="label-s">All joints × all frames</text>
+
+    <!-- Down connector -->
+    <line x1="1101" y1="232" x2="1101" y2="266" stroke="#111111" stroke-width="1.8" marker-end="url(#arrow)" />
+
+    <text x="988" y="286" class="micro">TOP-1 OVER 67 SIGNS</text>
+
+    <!-- Winning class pill (matching self-healing-flow.png bold card + checkmark) -->
+    <rect x="986" y="298" width="230" height="54" rx="10" class="card-hi" />
+    <text x="1008" y="331" class="label-b">book</text>
+    <text x="1156" y="330" text-anchor="end" class="micro" style="fill:#111111">0.84</text>
+    <path d="M 1176 325 L 1183 332 L 1197 316" fill="none" stroke="#111111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Runner-up class 2 -->
+    <rect x="986" y="362" width="230" height="44" rx="10" class="card" />
+    <text x="1008" y="389" class="label-m" style="fill:#777777">read</text>
+    <text x="1196" y="389" text-anchor="end" class="micro">0.09</text>
+
+    <!-- Runner-up class 3 -->
+    <rect x="986" y="414" width="230" height="44" rx="10" class="card" />
+    <text x="1008" y="441" class="label-m" style="fill:#777777">paper</text>
+    <text x="1196" y="441" text-anchor="end" class="micro">0.04</text>
+
+    <!-- Stage 4 caption -->
+    <text x="986" y="492" class="step-h">4. Pool &amp; classify</text>
+    <text x="986" y="517" class="step-p">Averages across joints and frames,</text>
+    <text x="986" y="537" class="step-p">then picks the top sign score.</text>
+  </g>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       BOTTOM PROGRESS RAIL (matches self-healing-flow.png rhythm)
+       ═══════════════════════════════════════════════════════════════ -->
+  <g>
+    <line x1="195" y1="628" x2="1101" y2="628" stroke="#d4d3ce" stroke-width="2" />
+    <circle cx="195"  cy="628" r="8" fill="#111111" />
+    <circle cx="523"  cy="628" r="8" fill="#111111" />
+    <circle cx="831"  cy="628" r="8" fill="#111111" />
+    <circle cx="1101" cy="628" r="8" fill="#111111" />
+
+    <text x="195"  y="664" text-anchor="middle" class="rail-lbl">Spatial</text>
+    <text x="523"  y="664" text-anchor="middle" class="rail-lbl">Temporal</text>
+    <text x="831"  y="664" text-anchor="middle" class="rail-lbl">×10 Blocks</text>
+    <text x="1101" y="664" text-anchor="middle" class="rail-lbl">Prediction</text>
+  </g>
+</svg>
