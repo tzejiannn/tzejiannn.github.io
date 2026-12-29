@@ -29,13 +29,30 @@ export const THINGS = [
     id: 'ultimate',
     label: 'Ultimate Frisbee',
     title: 'Ultimate Frisbee',
-    text: "I love playing Ultimate Frisbee, I captained Singapore's Under-24 team at the World Championships, and coached Eusoff Hall to a championship at the 2025 Inter-Hall Games.",
+    text: "I love playing Ultimate Frisbee, here are some of my favourite moments.",
+    // Drop photos into public/photos/ultimate/ and list them here:
+    // photos: [
+    //   { src: '/photos/ultimate/u24.jpg', caption: 'Singapore U24 at Worlds' },
+    //   { src: '/photos/ultimate/eusoff.jpg', caption: 'Eusoff Hall — 2025 IHG Champs' },
+    // ],
+    photos: [
+      {src: '/photos/ultimate/u24.jpg', caption: 'Singapore U24 Mens Team'},
+      {src: '/photos/ultimate/nus.jpg', caption: 'Varsity CHAMPIONS with NUS!'},
+      {src: '/photos/ultimate/eusoff.jpg', caption: 'My last IHG with Eusoff'}
+    ],
   },
   {
     id: 'travel',
     label: 'Hikes and travels',
     title: 'Hikes and travels',
     text: 'Stories from my hikes and travels are on their way.',
+  },
+  {
+    id: 'coffee',
+    label: 'Kopi O Kosong Peng',
+    title: 'Kopi O Kosong Peng',
+    text: 'My life blood.',
+    more: 'Fun Fact: my record was 8 cups and no sleep during my finals period.',
   },
   {
     id: 'laptop',
@@ -48,8 +65,8 @@ export const THINGS = [
   {
     id: 'notebook',
     label: 'Writing',
-    title: 'What I write down',
-    text: 'AI-free thoughts that I try to make sense of.',
+    title: 'I write sometimes',
+    text: 'A place where I try and verbalise my ideas.',
     to: '/blog',
     action: 'Read my writing',
   },

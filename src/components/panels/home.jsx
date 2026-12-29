@@ -18,7 +18,21 @@ export default function Home() {
   const [night, setNight] = useState(false)
   const [moving, setMoving] = useState(() => !prefersStill())
   const [status, setStatus] = useState('loading')
+  const [photoIdx, setPhotoIdx] = useState(0)
+  const [zoomed, setZoomed] = useState(false)
+  const [panned, setPanned] = useState(false)
+  const swipeX = useRef(null)
+
   const thing = THINGS.find(t => t.id === open)
+  const gallery = thing?.photos?.length ? thing.photos : null
+  const activeIdx = gallery ? Math.min(photoIdx, gallery.length - 1) : 0
+  const activePhoto = gallery ? gallery[activeIdx] : null
+
+  const pick = id => {
+    setOpen(id)
+    setPhotoIdx(0)
+    setZoomed(false)
+  }
 
   useEffect(() => {
     let gone = false
@@ -31,7 +45,8 @@ export default function Home() {
           photos: PHOTOS,
           places: PLACES,
           onHover: setHover,
-          onPick: setOpen,
+          onPick: pick,
+          onPan: () => setPanned(true),
         })
         if (gone) return desk.dispose()
         scene.current = desk
@@ -63,10 +78,29 @@ export default function Home() {
   }, [night, open, status])
 
   useEffect(() => {
-    const close = e => e.key === 'Escape' && setOpen(null)
-    window.addEventListener('keydown', close)
-    return () => window.removeEventListener('keydown', close)
-  }, [])
+    const onKey = e => {
+      if (e.key === 'Escape') {
+        if (zoomed) setZoomed(false)
+        else pick(null)
+      } else if (gallery && gallery.length > 1) {
+        if (e.key === 'ArrowRight') setPhotoIdx(i => (i + 1) % gallery.length)
+        if (e.key === 'ArrowLeft') setPhotoIdx(i => (i - 1 + gallery.length) % gallery.length)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [gallery, zoomed])
+
+  const stepPhoto = by => gallery && setPhotoIdx(i => (i + by + gallery.length) % gallery.length)
+  const onTouchStart = e => {
+    if (gallery && gallery.length > 1) swipeX.current = e.touches[0].clientX
+  }
+  const onTouchEnd = e => {
+    if (swipeX.current == null) return
+    const dx = e.changedTouches[0].clientX - swipeX.current
+    swipeX.current = null
+    if (Math.abs(dx) > 40) stepPhoto(dx < 0 ? 1 : -1)
+  }
 
   return (
     <div className={`home ${status}`}>
@@ -82,7 +116,7 @@ export default function Home() {
             key={t.id}
             data-id={t.id}
             className={`${PAGES.includes(t.id) ? 'goes ' : ''}${hover === t.id ? 'on' : ''}`}
-            onClick={() => setOpen(t.id)}
+            onClick={() => pick(t.id)}
           >
             {t.label}
           </button>
@@ -90,22 +124,81 @@ export default function Home() {
       </div>
 
       {thing && (
-        <section className="card" aria-live="polite">
+        <section className={`card${gallery ? ' card-has-photos' : ''}`} aria-live="polite">
           <h2>{thing.title}</h2>
           <p>{thing.text}</p>
           {thing.more && <p>{thing.more}</p>}
+
+          {activePhoto && (
+            <figure className="card-gallery" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+              <button
+                type="button"
+                className="card-photo-btn"
+                onClick={() => setZoomed(true)}
+                aria-label="View larger photo"
+              >
+                <img src={activePhoto.src} alt={activePhoto.caption || thing.title} />
+              </button>
+              <div className="card-gallery-bar">
+                <figcaption>{activePhoto.caption || ''}</figcaption>
+                {gallery.length > 1 && (
+                  <div className="card-gallery-nav">
+                    <button type="button" onClick={() => stepPhoto(-1)} aria-label="Previous photo">
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                        <path d="M8.75 3.25L5 7l3.75 3.75" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                    <span className="card-gallery-count">{activeIdx + 1} / {gallery.length}</span>
+                    <button type="button" onClick={() => stepPhoto(1)} aria-label="Next photo">
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                        <path d="M5.25 3.25L9 7l-3.75 3.75" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </figure>
+          )}
+
           <div className="card-actions">
             {thing.to && <Link className="pill solid" to={thing.to}>{thing.action}</Link>}
-            <button className="pill" ref={back} onClick={() => setOpen(null)}>Back to the desk</button>
+            <button className="pill" ref={back} onClick={() => pick(null)}>Back to the desk</button>
           </div>
         </section>
       )}
 
-      {status === 'ready' && !open && (
-        <div className="desk-controls">
-          <button className="pill" onClick={() => setNight(n => !n)}>{night ? 'Daytime' : 'Evening'}</button>
-          <button className="pill" onClick={() => setMoving(m => !m)}>{moving ? 'Pause' : 'Play'}</button>
+      {zoomed && activePhoto && (
+        <div className="lightbox" role="dialog" aria-modal="true" onClick={() => setZoomed(false)}>
+          <div className="lightbox-inner" onClick={e => e.stopPropagation()} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+            <img src={activePhoto.src} alt={activePhoto.caption || thing.title} />
+            <div className="lightbox-bar">
+              <span>{activePhoto.caption || ''}</span>
+              <div className="lightbox-actions">
+                {gallery.length > 1 && (
+                  <>
+                    <button type="button" className="pill" onClick={() => stepPhoto(-1)}>Prev</button>
+                    <button type="button" className="pill" onClick={() => stepPhoto(1)}>Next</button>
+                  </>
+                )}
+                <button type="button" className="pill" onClick={() => setZoomed(false)}>Close</button>
+              </div>
+            </div>
+          </div>
         </div>
+      )}
+
+      {status === 'ready' && !open && (
+        <>
+          {!panned && (
+            <div className="pan-hint" aria-hidden="true">
+              <span>← Drag to look around · Tap to pick up →</span>
+            </div>
+          )}
+          <div className="desk-controls">
+            <button className="pill" onClick={() => setNight(n => !n)}>{night ? 'Daytime' : 'Evening'}</button>
+            <button className="pill" onClick={() => setMoving(m => !m)}>{moving ? 'Pause' : 'Play'}</button>
+          </div>
+        </>
       )}
     </div>
   )

@@ -19,7 +19,7 @@ const PROJECTS = [
   {
     slug: 'sign-language-recognition',
     name: 'Skeleton-Based Sign Language Recognition',
-    tagline: 'Honours thesis on why a model that scores 74% in testing drops to 44% on real-world video, and how to win some of it back.',
+    tagline: 'Took an extra semester to figure out how far preprocessing alone can take a sign language model on messy video.',
     year: '2026',
     desc: `Built an end-to-end PyTorch pipeline over 3,300+ videos, from pose estimation to a
             spatio-temporal graph network (ST-GCN). Testing on a second dataset exposed a 30-point
@@ -52,7 +52,7 @@ const PROJECTS = [
             linear extrapolation and an off-the-shelf time-series model, and informed the Commercial
             Director's quarterly planning.`,
     metrics: ['20 APAC networks', '3 methods compared', '~10 hours/week saved', 'Used in quarterly planning'],
-    stack: ['Python', 'SQL', 'Snowflake', 'Looker', 'Power BI', 'Excel'],
+    stack: ['Python', 'Pandas', 'xlwings', 'SQL', 'Snowflake', 'Looker', 'Power BI', 'Excel'],
     gh: null,
   },
   {
@@ -67,20 +67,6 @@ const PROJECTS = [
     metrics: ['573K+ reviews', 'Macro F1 0.76', 'AUC 0.82', '3 models compared'],
     stack: ['Python', 'Scikit-learn', 'XGBoost', 'SMOTE', 'TF-IDF', 'spaCy', 'Pandas'],
     gh: null,
-  },
-  {
-    slug: 'fixed-income-derivatives',
-    name: 'Fixed Income Derivatives Modelling',
-    tagline: 'An Excel and VBA toolkit for SOFR term structures, FRA pricing and interest rate swap valuation.',
-    year: '2025',
-    desc: `Built a fixed income toolkit in Excel and VBA using CME futures data and historical USD LIBOR
-            rates. It constructs implied forward SOFR term structures from 38 quarterly futures
-            contracts, prices 360 deferred FRA contracts across start and tenor combinations, and tracks
-            the monthly mark-to-market value of one-year interest rate swaps.`,
-    metrics: ['38 SOFR contracts', '360 FRA rates', '12 LIBOR maturities', 'Actual/360 convention'],
-    stack: ['Excel', 'VBA', 'CME SOFR Futures', 'USD LIBOR'],
-    gh: null,
-    report: '/fixed-income-derivatives/JoelAngTzeJian_QF3101AssignmentReport.pdf',
   },
   {
     slug: 'website',

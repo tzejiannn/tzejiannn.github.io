@@ -6,13 +6,13 @@ import flowers from '../../assets/flower-sticker.webp'
 import eusoffJersey from '../../assets/eusoff-jersey.jpg'
 import { drawMap } from '../map/usMap'
 
-export async function mountDesk({ host, labels, photos, places, onHover, onPick }) {
+export async function mountDesk({ host, labels, photos, places, onHover, onPick, onPan }) {
   // The fonts are painted onto the screens and paper, so wait for them, but not forever.
   const fonts = ['70px "Nanum Pen Script"', '600 20px "Bricolage Grotesque"', '700 20px "Bricolage Grotesque"'].map((f) =>
     document.fonts.load(f, 'abc'),
   )
   await Promise.race([Promise.allSettled(fonts), new Promise((r) => setTimeout(r, 2500))])
-  let lap, lapG, pho, phoG, phone, phones, page, gLap, gNote, discSpin
+  let lap, lapG, pho, phoG, phone, phones, page, gLap, gNote, gCoffee, discSpin
   const S = new T.Scene()
   S.background = new T.Color(0, 0, 0)
   let sd = 3
@@ -293,7 +293,7 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick 
   }
   // iced kopi-o peng takeaway cup (clear plastic cup, sealed film lid, yellow straw)
   {
-    const C = new T.Group()
+    const C = (gCoffee = new T.Group())
     C.position.set(-2.75, 0.055, -0.48)
     S.add(C)
     const noShad = (m) => {
@@ -1263,22 +1263,40 @@ void main(){vec2 u=v;
       A = things[id] || prints.find((q) => q.id === id)?.at
     if (A) {
       const [x, y, w, h] = A,
-        d = n ? ((w * 1.42) / cam.aspect) * 0.98 : Math.max(h * 2.15, 3.9)
-      return n ? [V(x, y - d * 0.1, -3 + d), V(x, y - d * 0.1, -3)] : [V(x + d * 0.27, y, -3 + d), V(x + d * 0.27, y, -3)]
+        d = n ? ((w * 1.32) / cam.aspect) * 0.94 : Math.max(h * 2.15, 3.9)
+      return n ? [V(x, y - d * 0.14, -3 + d), V(x, y - d * 0.14, -3)] : [V(x + d * 0.27, y, -3 + d), V(x + d * 0.27, y, -3)]
     }
-    const k = n ? (1.5 / Math.max(0.45, cam.aspect)) * 0.52 : 1,
+    const k = n ? (1.5 / Math.max(0.45, cam.aspect)) * 0.46 : 1,
       o = n ? 0 : 1
     const f = {
-      laptop: [V(1.6 * o, 2.6, 0.1 + 5.6 * k), V(1.6 * o, n ? 0.9 : 1.35, -0.4)],
-      notebook: [V(-4.35 + 1.5 * o, 3.6 * k, 1.3 + 3.7 * k), V(-4.35 + 1.5 * o, 0, n ? 1.9 : 1.3)],
-      phone: [V(4.3 + 1.1 * o, 3 * k, 1.5 + 2.7 * k), V(4.3 + 1.1 * o, 0, n ? 1.9 : 1.5)],
+      laptop: [V(1.6 * o, 2.6, 0.1 + 5.6 * k), V(1.6 * o, n ? 0.65 : 1.35, -0.4)],
+      notebook: [V(-4.35 + 1.5 * o, 3.6 * k, 1.3 + 3.7 * k), V(-4.35 + 1.5 * o, 0, n ? 1.95 : 1.3)],
+      phone: [V(4.3 + 1.1 * o, 3 * k, 1.5 + 2.7 * k), V(4.3 + 1.1 * o, 0, n ? 1.95 : 1.5)],
+      coffee: [V(-2.75 + 1.05 * o, n ? 2.0 * k : 1.85, -0.48 + 3.3 * k), V(-2.75 + 1.05 * o, n ? 0.2 : 0.72, -0.48)],
     }[id]
     return f
   }
   const smooth = (x) => x * x * (3 - 2 * x)
+  const pan = [0, 0],
+    panVel = [0, 0]
+  let dragging = false
+  function panBounds() {
+    const z = Math.min(25, Math.max(17, 10.2 / Math.max(0.42, cam.aspect)))
+    const halfW = (z - 0.6) * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect
+    return {
+      z,
+      halfW,
+      minX: Math.min(0, -7.4 + halfW),
+      maxX: Math.max(0, 9.2 - halfW),
+      minY: -0.85,
+      maxY: 0.95,
+    }
+  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
   let stepT = 0,
     spin = 0,
-    swing = 0.02
+    swing = 0.02,
+    sip = 0
   function aimCam(t) {
     const dt = Math.min(0.06, Math.max(0, t - stepT)) || 0.016
     stepT = t
@@ -1289,6 +1307,8 @@ void main(){vec2 u=v;
     disc.rotation.y = 0.05 * Math.sin(t * 0.9)
     swing += ((near === 'travel' ? 0.075 : 0.018 * (0.5 + w)) - swing) * (1 - Math.exp(-dt * 3))
     camr.rotation.z = swing * Math.sin(t * 2.1)
+    sip += ((near === 'coffee' ? 1 : 0) - sip) * (1 - Math.exp(-dt * 4))
+    gCoffee.rotation.y = sip * 0.18 * Math.sin(t * 1.9)
     mix += ((foc ? 1 : 0) - mix) * (1 - Math.exp(-dt * 5))
     if (foc) {
       const [p, l] = view(foc)
@@ -1296,10 +1316,33 @@ void main(){vec2 u=v;
       held.p.lerp(p, e)
       held.l.lerp(l, e)
     }
-    const n = nar(),
-      z = n ? Math.min(34, 15.8 / Math.max(0.45, cam.aspect)) : 13.7 * Math.max(1, 1.6 / cam.aspect),
-      hp = V((n ? 0 : 0.45) + at[0] * 1.1 + 0.05 * Math.sin(t * 0.3), 4.7 - at[1] * 0.4, z - 0.6),
-      hl = V(at[0] * 0.12, n ? 3.7 : 2.95, -1),
+    const n = nar()
+    const b = n ? panBounds() : null
+    if (n && !foc) {
+      if (!dragging) {
+        pan[0] += panVel[0] * dt
+        pan[1] += panVel[1] * dt
+        const damp = Math.exp(-dt * 5.5)
+        panVel[0] *= damp
+        panVel[1] *= damp
+        if (Math.abs(panVel[0]) < 0.01) panVel[0] = 0
+        if (Math.abs(panVel[1]) < 0.01) panVel[1] = 0
+      }
+      pan[0] = clamp(pan[0], b.minX, b.maxX)
+      pan[1] = clamp(pan[1], b.minY, b.maxY)
+    } else if (!n) {
+      const decay = Math.exp(-dt * 6)
+      pan[0] *= decay
+      pan[1] *= decay
+      panVel[0] = panVel[1] = 0
+    }
+    const z = n ? b.z : 13.7 * Math.max(1, 1.6 / cam.aspect),
+      hp = V(
+        (n ? pan[0] * 1.06 : 0.45) + at[0] * 1.1 + 0.05 * Math.sin(t * 0.3),
+        (n ? 4.35 + pan[1] * 0.75 : 4.7) - at[1] * 0.4,
+        z - 0.6,
+      ),
+      hl = V((n ? pan[0] * 0.94 : 0) + at[0] * 0.12, n ? 3.25 + pan[1] * 0.4 : 2.95, -1),
       m = smooth(Math.min(1, mix * 1.005))
     cam.position.lerpVectors(hp, held.p, m)
     cam.lookAt(hl.lerp(held.l, m))
@@ -1336,7 +1379,13 @@ void main(){vec2 u=v;
     own.set(gLap, 'laptop')
     own.set(gNote, 'notebook')
     own.set(phone, 'phone')
-    const A = { laptop: V(0, 0.2, 2.05), notebook: V(-4.35, 0.75, 0.6), phone: V(4.3, 0.45, 0.6) }
+    own.set(gCoffee, 'coffee')
+    const A = {
+      laptop: V(0, 0.2, 2.05),
+      notebook: V(-4.35, 0.75, 0.6),
+      phone: V(4.3, 0.45, 0.6),
+      coffee: V(-2.75, 1.55, -0.48),
+    }
     for (const [i, q] of [...prints.map((p) => [p.id, p.at]), ...Object.entries(things)])
       A[i] = V(q[0], q[1] - q[3] / 2 + 0.1, -2.8)
     for (const b of labels.querySelectorAll('[data-id]')) spots.push({ a: A[b.dataset.id], b })
@@ -1347,17 +1396,79 @@ void main(){vec2 u=v;
           if (own.has(o)) return own.get(o)
         return null
       }
-    let was = 0
+    let was = 0,
+      dragId = null,
+      startX = 0,
+      startY = 0,
+      lastX = 0,
+      lastY = 0,
+      lastMoveT = 0,
+      moved = false,
+      suppressClick = false,
+      notifiedPan = false
     const C = G.domElement
+    on(C, 'pointerdown', (e) => {
+      if (foc || !e.isPrimary) return
+      if (e.pointerType === 'mouse' && !nar()) return
+      dragId = e.pointerId
+      dragging = true
+      moved = false
+      startX = lastX = e.clientX
+      startY = lastY = e.clientY
+      lastMoveT = performance.now()
+      panVel[0] = panVel[1] = 0
+      C.setPointerCapture?.(dragId)
+    })
     on(C, 'pointermove', (e) => {
+      if (dragging && e.pointerId === dragId && !foc) {
+        const dx = e.clientX - lastX,
+          dy = e.clientY - lastY,
+          now = performance.now(),
+          dt = Math.max(0.008, (now - lastMoveT) / 1000)
+        if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+          moved = true
+          if (!notifiedPan) {
+            notifiedPan = true
+            onPan?.()
+          }
+        }
+        if (moved && nar()) {
+          const b = panBounds()
+          const worldPerPx = (2 * b.halfW) / Math.max(1, vw)
+          const mx = -dx * worldPerPx * 1.08
+          const my = dy * worldPerPx * 0.65
+          pan[0] = clamp(pan[0] + mx, b.minX, b.maxX)
+          pan[1] = clamp(pan[1] + my, b.minY, b.maxY)
+          panVel[0] = panVel[0] * 0.4 + (mx / dt) * 0.6
+          panVel[1] = panVel[1] * 0.4 + (my / dt) * 0.6
+        }
+        lastX = e.clientX
+        lastY = e.clientY
+        lastMoveT = now
+        return
+      }
       const n = performance.now()
       if (foc || n - was < 50 || e.pointerType !== 'mouse') return
       was = n
       setHot(hit(e))
       C.style.cursor = hot ? 'pointer' : ''
     })
+    const endDrag = (e) => {
+      if (!dragging || e.pointerId !== dragId) return
+      dragging = false
+      dragId = null
+      if (moved) {
+        suppressClick = true
+        setTimeout(() => (suppressClick = false), 80)
+      }
+    }
+    on(C, 'pointerup', endDrag)
+    on(C, 'pointercancel', endDrag)
     on(C, 'pointerleave', () => setHot(null))
-    on(C, 'click', (e) => onPick(foc ? null : hit(e)))
+    on(C, 'click', (e) => {
+      if (suppressClick) return
+      onPick(foc ? null : hit(e))
+    })
     for (const p of prints)
       if (photos[p.id]) {
         const m = new Image()
@@ -1386,7 +1497,7 @@ void main(){vec2 u=v;
     pm.uniforms.px.value.set(1 / w, 1 / h)
     pm.uniforms.k.value = pr * Math.max(0.8, Math.min(1.3, vh / 900))
     cam.aspect = vw / vh
-    cam.fov = 40
+    cam.fov = cam.aspect < 1 ? 46 : 40
     cam.updateProjectionMatrix()
   }
   let last = -1
