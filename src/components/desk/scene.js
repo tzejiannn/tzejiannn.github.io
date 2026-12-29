@@ -1263,8 +1263,13 @@ void main(){vec2 u=v;
       A = things[id] || prints.find((q) => q.id === id)?.at
     if (A) {
       const [x, y, w, h] = A,
-        d = n ? ((w * 1.32) / cam.aspect) * 0.94 : Math.max(h * 2.15, 3.9)
-      return n ? [V(x, y - d * 0.14, -3 + d), V(x, y - d * 0.14, -3)] : [V(x + d * 0.27, y, -3 + d), V(x + d * 0.27, y, -3)]
+        d = n ? ((w * 1.32) / cam.aspect) * 0.94 : id === 'me' ? 5.9 : Math.max(h * 2.15, 3.9)
+      if (n) return [V(x, y - d * 0.14, -3 + d), V(x, y - d * 0.14, -3)]
+      const cx =
+        id === 'me'
+          ? x + 0.64 * d * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect
+          : x + d * 0.27
+      return [V(cx, y, -3 + d), V(cx, y, -3)]
     }
     const k = n ? (1.5 / Math.max(0.45, cam.aspect)) * 0.46 : 1,
       o = n ? 0 : 1

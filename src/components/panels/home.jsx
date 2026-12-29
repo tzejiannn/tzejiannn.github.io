@@ -124,13 +124,65 @@ export default function Home() {
       </div>
 
       {thing && (
-        <section className={`card${gallery ? ' card-has-photos' : ''}`} aria-live="polite">
-          <h2>{thing.title}</h2>
-          <p>{thing.text}</p>
-          {thing.more && <p>{thing.more}</p>}
+        <section
+          className={`card${gallery ? ' card-has-photos' : ''}${gallery && thing.layout === 'split' ? ' card-split' : ''}`}
+          aria-live="polite"
+        >
+          <div className="card-copy">
+            <div className="card-top">
+              <h2>{thing.title}</h2>
+              <p>{thing.text}</p>
+              {thing.more && <p>{thing.more}</p>}
+            </div>
 
-          {activePhoto && (
-            <figure className="card-gallery" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+            {thing.summary && (
+              <div className="card-summary">
+                {Array.isArray(thing.summary) ? (
+                  thing.summary.map((line, idx) => <p key={idx}>{line}</p>)
+                ) : (
+                  <p>{thing.summary}</p>
+                )}
+              </div>
+            )}
+
+            {!(gallery && thing.layout === 'split') && activePhoto && (
+              <figure className="card-gallery" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+                <button
+                  type="button"
+                  className="card-photo-btn"
+                  onClick={() => setZoomed(true)}
+                  aria-label="View larger photo"
+                >
+                  <img src={activePhoto.src} alt={activePhoto.caption || thing.title} />
+                </button>
+                <div className="card-gallery-bar">
+                  <figcaption>{activePhoto.caption || ''}</figcaption>
+                  {gallery.length > 1 && (
+                    <div className="card-gallery-nav">
+                      <button type="button" onClick={() => stepPhoto(-1)} aria-label="Previous photo">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                          <path d="M8.75 3.25L5 7l3.75 3.75" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+                      <span className="card-gallery-count">{activeIdx + 1} / {gallery.length}</span>
+                      <button type="button" onClick={() => stepPhoto(1)} aria-label="Next photo">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                          <path d="M5.25 3.25L9 7l-3.75 3.75" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </figure>
+            )}
+            <div className="card-actions">
+              {thing.to && <Link className="pill solid" to={thing.to}>{thing.action}</Link>}
+              <button className="pill" ref={back} onClick={() => pick(null)}>Back to the desk</button>
+            </div>
+          </div>
+
+          {gallery && thing.layout === 'split' && activePhoto && (
+            <figure className="card-gallery card-gallery-side" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
               <button
                 type="button"
                 className="card-photo-btn"
@@ -139,31 +191,28 @@ export default function Home() {
               >
                 <img src={activePhoto.src} alt={activePhoto.caption || thing.title} />
               </button>
-              <div className="card-gallery-bar">
-                <figcaption>{activePhoto.caption || ''}</figcaption>
-                {gallery.length > 1 && (
-                  <div className="card-gallery-nav">
-                    <button type="button" onClick={() => stepPhoto(-1)} aria-label="Previous photo">
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                        <path d="M8.75 3.25L5 7l3.75 3.75" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </button>
-                    <span className="card-gallery-count">{activeIdx + 1} / {gallery.length}</span>
-                    <button type="button" onClick={() => stepPhoto(1)} aria-label="Next photo">
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                        <path d="M5.25 3.25L9 7l-3.75 3.75" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </button>
-                  </div>
-                )}
-              </div>
+              {(activePhoto.caption || gallery.length > 1) && (
+                <div className="card-gallery-bar">
+                  <figcaption>{activePhoto.caption || ''}</figcaption>
+                  {gallery.length > 1 && (
+                    <div className="card-gallery-nav">
+                      <button type="button" onClick={() => stepPhoto(-1)} aria-label="Previous photo">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                          <path d="M8.75 3.25L5 7l3.75 3.75" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+                      <span className="card-gallery-count">{activeIdx + 1} / {gallery.length}</span>
+                      <button type="button" onClick={() => stepPhoto(1)} aria-label="Next photo">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                          <path d="M5.25 3.25L9 7l-3.75 3.75" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </figure>
           )}
-
-          <div className="card-actions">
-            {thing.to && <Link className="pill solid" to={thing.to}>{thing.action}</Link>}
-            <button className="pill" ref={back} onClick={() => pick(null)}>Back to the desk</button>
-          </div>
         </section>
       )}
 

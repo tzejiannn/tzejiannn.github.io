@@ -11,8 +11,19 @@ export const THINGS = [
     id: 'me',
     label: 'Me',
     title: "Hi, I'm Joel",
-    text: "Just graduated, figuring life out.",
+    layout: 'split',
+    text: "Just graduated and figuring life out.",
     more: "Building some cool stuff while I'm at it.",
+    // Middle section (one string per line/paragraph):
+    summary: [
+      "Bachelors in Data Science & Analytics at NUS with a minor in Quantitative Finance.",
+      "Currently at Workato, learning about how to integrate AI reliably into our systems",
+      "Outside of work, I play and coach Ultimate Frisbee, hike, and drink a little too much coffee.",
+    ],
+    // Drop photos into public/photos/me/ and list them here (opens wide split card with a big photo on the right):
+    photos: [
+      { src: '/photos/me/IMG_0288.JPG' },
+    ],
     to: '/resume',
     action: 'See my resume',
     photo: null,
