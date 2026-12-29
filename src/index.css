@@ -417,28 +417,79 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .entry li strong { color: var(--text); font-weight: 600; }
 
 /* Contact */
-.contact { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 6rem; align-items: start; }
-.contact p { max-width: 44ch; font-size: 1.2rem; }
-.contact-links { list-style: none; margin-top: 2rem; border-top: 2px solid var(--line); }
-.contact-links a { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 0; border-bottom: 2px solid var(--line); }
-.contact-links a:hover { background: var(--accent); color: var(--bg); padding-inline: .9rem; }
-.contact-links b { font-weight: 700; }
-.contact label { display: block; font-weight: 600; margin-bottom: 1.3rem; }
-.contact input, .contact textarea {
-  display: block;
-  width: 100%;
-  margin-top: .35rem;
-  padding: .75rem .85rem;
-  font: inherit;
-  font-weight: 400;
-  color: inherit;
-  background: var(--bg);
-  border: 2px solid var(--line);
-  border-radius: 0;
+.contact {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 3rem 5.5rem;
+  align-items: start;
+  padding-top: 2rem;
+  border-top: 2px solid var(--line);
 }
-.contact textarea { height: 9rem; resize: vertical; }
-.button { padding: .85rem 1.6rem; font-weight: 700; background: var(--accent); color: var(--bg); border: 2px solid var(--accent); }
-.button:hover { background: var(--bg); color: var(--accent); }
+.contact-lead { max-width: 42ch; font-size: 1.2rem; line-height: 1.5; }
+.contact-label {
+  display: block;
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.contact-email { margin-top: 2.2rem; }
+.contact-address {
+  display: inline-block;
+  margin-top: .35rem;
+  font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+  font-weight: 800;
+  font-stretch: 82%;
+  letter-spacing: -.015em;
+  line-height: 1.15;
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+}
+.contact-address:hover { color: var(--accent); border-color: var(--accent); }
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-top: 1.15rem;
+}
+.contact-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .55rem 1.25rem;
+  font-weight: 600;
+  color: var(--text);
+  border: 2px solid var(--line);
+  border-radius: 99px;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+.contact-btn:hover { background: var(--line); color: var(--bg); }
+.contact-btn.solid {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.contact-btn.solid:hover { background: var(--text); border-color: var(--text); }
+.contact-links { list-style: none; margin-top: .75rem; border-top: 2px solid var(--line); }
+.contact-links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.15rem 0;
+  border-bottom: 2px solid var(--line);
+  transition: padding .2s, background-color .15s, color .15s;
+}
+.contact-links a:hover, .contact-links a:focus-visible {
+  background: var(--accent);
+  color: var(--bg);
+  padding-inline: 1rem;
+}
+.contact-links b { font-size: 1.15rem; font-weight: 700; }
+.contact-handle { color: var(--text-2); transition: color .15s; }
+.contact-links a:hover .contact-handle,
+.contact-links a:focus-visible .contact-handle { color: var(--bg); }
 
 /* Project and post pages */
 .article { max-width: 54rem; margin: 0 auto; padding: calc(var(--bar) + 3rem) 1.4rem 7rem; }
