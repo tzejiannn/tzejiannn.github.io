@@ -67,6 +67,14 @@ export const THINGS = [
     more: 'Fun Fact: my record was 8 cups and no sleep during my finals period.',
   },
   {
+    id: 'tiles',
+    label: 'Pile On',
+    title: 'Pile On',
+    text: "Developed a Bananagrams-inspired game to play with friends.",
+    href: 'https://pile-on.tzejiannn.workers.dev/',
+    action: 'Play Pile On',
+  },
+  {
     id: 'laptop',
     label: 'Projects',
     title: 'What I build',

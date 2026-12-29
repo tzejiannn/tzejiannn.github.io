@@ -12,7 +12,7 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick,
     document.fonts.load(f, 'abc'),
   )
   await Promise.race([Promise.allSettled(fonts), new Promise((r) => setTimeout(r, 2500))])
-  let lap, lapG, pho, phoG, phone, phones, page, gLap, gNote, gCoffee, discSpin
+  let lap, lapG, pho, phoG, phone, phones, page, gLap, gNote, gCoffee, gTiles, discSpin
   const S = new T.Scene()
   S.background = new T.Color(0, 0, 0)
   let sd = 3
@@ -432,6 +432,64 @@ export async function mountDesk({ host, labels, photos, places, onHover, onPick,
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
     add(g, new T.MeshStandardMaterial({ map, transparent: true, roughness: 0.4 }), 5.75, 0.98, -0.6).castShadow = false
+  }
+  // bananagrams letter tiles — a messy scattered pile dumped on the desk (links to Pile On)
+  const looseTiles = []
+  {
+    const G = (gTiles = new T.Group())
+    G.position.set(6.25, 0, 1.35)
+    S.add(G)
+    const tileBodyMat = M('#f6f1e3', { r: 0.34 })
+    const tileGeo = box(0.24, 0.055, 0.24, 0.022)
+    const faceGeo = new T.PlaneGeometry(0.215, 0.215)
+    const tileFace = (ch) =>
+      new T.MeshStandardMaterial({
+        roughness: 0.32,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        map: tex(256, 256, (g, w, h) => {
+          g.fillStyle = '#f8f3e6'
+          g.fillRect(0, 0, w, h)
+          if (ch) {
+            g.fillStyle = '#14161c'
+            g.font = '800 176px "Bricolage Grotesque", system-ui, sans-serif'
+            g.textAlign = 'center'
+            g.textBaseline = 'middle'
+            g.fillText(ch, w / 2, h / 2 + 8)
+          }
+        }),
+      })
+    // [letter (null = face-down), x, y, z, rx, ry, rz, wiggleOnHover]
+    for (const [ch, x, y, z, rx, ry, rz, wiggle] of [
+      // dense bottom cluster
+      ['P', -0.32, 0.0275, -0.24, 0, 0.42, 0, false],
+      ['E', -0.04, 0.0275, -0.28, 0, -0.62, 0, false],
+      ['R', 0.25, 0.0275, -0.2, 0, 0.88, 0, false],
+      ['L', -0.35, 0.0275, 0.04, 0, -0.28, 0, true],
+      ['O', -0.08, 0.0275, 0.0, 0, 0.78, 0, false],
+      [null, 0.22, 0.0275, 0.06, 0, 0.34, 0, false],
+      [null, -0.22, 0.0275, 0.26, 0, 1.05, 0, false],
+      ['N', 0.08, 0.0275, 0.28, 0, -0.46, 0, true],
+      ['T', 0.36, 0.0275, 0.24, 0, 0.55, 0, true],
+      // second layer stacked & leaning across the pile
+      ['A', -0.18, 0.0825, -0.12, 0, 0.52, 0, true],
+      [null, 0.1, 0.0825, -0.1, 0.04, -0.78, -0.08, false],
+      ['I', -0.16, 0.072, 0.14, -0.16, 0.24, 0.12, true],
+      ['G', 0.16, 0.074, 0.14, 0.15, -0.92, -0.13, true],
+      // top peak tiles
+      ['M', -0.02, 0.136, -0.04, 0.08, 0.36, -0.1, true],
+      [null, 0.06, 0.128, 0.1, -0.14, 1.18, 0.12, true],
+    ]) {
+      const T_G = new T.Group()
+      T_G.position.set(x, y, z)
+      T_G.rotation.set(rx, ry, rz)
+      G.add(T_G)
+      add(tileGeo, tileBodyMat, 0, 0, 0, T_G)
+      if (ch) {
+        add(faceGeo, tileFace(ch), 0, 0.0285, 0, T_G, -Math.PI / 2).castShadow = false
+      }
+      if (wiggle) looseTiles.push([T_G, y, ry])
+    }
   }
   // books (2 kept on the far left; the other 2 replaced by the lantern lamp)
   {
@@ -1278,6 +1336,7 @@ void main(){vec2 u=v;
       notebook: [V(-4.35 + 1.5 * o, 3.6 * k, 1.3 + 3.7 * k), V(-4.35 + 1.5 * o, 0, n ? 1.95 : 1.3)],
       phone: [V(4.3 + 1.1 * o, 3 * k, 1.5 + 2.7 * k), V(4.3 + 1.1 * o, 0, n ? 1.95 : 1.5)],
       coffee: [V(-2.75 + 1.05 * o, n ? 2.0 * k : 1.85, -0.48 + 3.3 * k), V(-2.75 + 1.05 * o, n ? 0.2 : 0.72, -0.48)],
+      tiles: [V(6.25 + 0.68 * o, n ? 2.15 * k : 1.85, 1.35 + 1.75 * k), V(6.25 + 0.68 * o, 0.05, n ? 1.68 : 1.35)],
     }[id]
     return f
   }
@@ -1301,7 +1360,8 @@ void main(){vec2 u=v;
   let stepT = 0,
     spin = 0,
     swing = 0.02,
-    sip = 0
+    sip = 0,
+    shuf = 0
   function aimCam(t) {
     const dt = Math.min(0.06, Math.max(0, t - stepT)) || 0.016
     stepT = t
@@ -1314,6 +1374,11 @@ void main(){vec2 u=v;
     camr.rotation.z = swing * Math.sin(t * 2.1)
     sip += ((near === 'coffee' ? 1 : 0) - sip) * (1 - Math.exp(-dt * 4))
     gCoffee.rotation.y = sip * 0.18 * Math.sin(t * 1.9)
+    shuf += ((near === 'tiles' ? 1 : 0) - shuf) * (1 - Math.exp(-dt * 5))
+    looseTiles.forEach(([g, y0, ry], i) => {
+      g.rotation.y = ry + shuf * 0.11 * Math.sin(t * 3.2 + i * 1.7)
+      g.position.y = y0 + shuf * 0.016 * Math.abs(Math.sin(t * 3.2 + i * 1.7))
+    })
     mix += ((foc ? 1 : 0) - mix) * (1 - Math.exp(-dt * 5))
     if (foc) {
       const [p, l] = view(foc)
@@ -1385,11 +1450,13 @@ void main(){vec2 u=v;
     own.set(gNote, 'notebook')
     own.set(phone, 'phone')
     own.set(gCoffee, 'coffee')
+    own.set(gTiles, 'tiles')
     const A = {
       laptop: V(0, 0.2, 2.05),
       notebook: V(-4.35, 0.75, 0.6),
       phone: V(4.3, 0.45, 0.6),
       coffee: V(-2.75, 1.55, -0.48),
+      tiles: V(6.25, 0.28, 1.2),
     }
     for (const [i, q] of [...prints.map((p) => [p.id, p.at]), ...Object.entries(things)])
       A[i] = V(q[0], q[1] - q[3] / 2 + 0.1, -2.8)

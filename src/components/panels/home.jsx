@@ -177,6 +177,11 @@ export default function Home() {
             )}
             <div className="card-actions">
               {thing.to && <Link className="pill solid" to={thing.to}>{thing.action}</Link>}
+              {thing.href && (
+                <a className="pill solid" href={thing.href} target="_blank" rel="noreferrer">
+                  {thing.action} ↗
+                </a>
+              )}
               <button className="pill" ref={back} onClick={() => pick(null)}>Back to the desk</button>
             </div>
           </div>
