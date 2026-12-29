@@ -580,8 +580,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     grid-template-columns: 1fr;
     gap: 1rem;
   }
+  .card.card-split {
+    max-height: calc(100dvh - max(2rem, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 1rem));
+    padding: 1.15rem;
+    gap: .85rem;
+  }
+  .card.card-split .card-copy { gap: .7rem; }
+  .card.card-split h2 { font-size: 1.65rem; }
+  .card.card-split .card-top p { margin-top: .3rem; font-size: .95rem; }
+  .card.card-split .card-top p:first-of-type { margin-top: .45rem; }
+  .card.card-split .card-summary { padding-top: .7rem; font-size: .9rem; line-height: 1.45; }
+  .card.card-split .card-summary p { margin-top: .45rem; }
+  .card.card-split .card-summary p:first-child { margin-top: 0; }
+  .card.card-split .card-actions { margin-top: .4rem; }
   .card-gallery-side { max-width: 100%; }
-  .card-photo-btn img, .card-split .card-photo-btn img { max-height: 30dvh; }
+  .card-photo-btn img { max-height: 30dvh; }
+  .card.card-split .card-photo-btn img { max-height: 34dvh; }
   .card-gallery-nav button { width: 2.4rem; height: 2.4rem; }
   .card .pill, .desk-controls .pill { min-height: 42px; display: inline-flex; align-items: center; }
   .desk-controls { right: 50%; transform: translateX(50%); bottom: max(1rem, env(safe-area-inset-bottom)); }
