@@ -106,8 +106,35 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .labels .on, .labels :focus-visible { opacity: 1; }
 .labels .goes.on { background: var(--accent); color: #fff; }
 .home:not(.ready) .labels button { visibility: hidden; }
-@media (hover: none) {
-  .labels button { display: none; }
+@media (hover: none), (max-aspect-ratio: 1/1) {
+  .labels button {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+    color: transparent;
+    background: rgba(255, 255, 255, .94);
+    box-shadow: 0 0 0 2.5px rgba(255, 255, 255, .32), 0 0 10px rgba(255, 255, 255, .9);
+    opacity: .92;
+  }
+  .labels button::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 99px;
+    border: 1.5px solid rgba(255, 255, 255, .75);
+    animation: beacon 2.4s ease-out infinite;
+  }
+  .night .labels button {
+    background: #fff6dc;
+    box-shadow: 0 0 0 2.5px rgba(255, 232, 175, .32), 0 0 12px rgba(255, 224, 150, .95);
+  }
+  .night .labels button::after { border-color: rgba(255, 234, 180, .75); }
+}
+@keyframes beacon {
+  0% { transform: scale(.65); opacity: .85; }
+  70%, 100% { transform: scale(1.65); opacity: 0; }
 }
 
 .card {

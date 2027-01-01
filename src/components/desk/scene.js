@@ -1352,8 +1352,8 @@ void main(){vec2 u=v;
       halfW,
       minX: Math.min(0, -7.4 + halfW),
       maxX: Math.max(0, 9.2 - halfW),
-      minY: -0.85,
-      maxY: 0.95,
+      minY: -1.25,
+      maxY: 1.35,
     }
   }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
